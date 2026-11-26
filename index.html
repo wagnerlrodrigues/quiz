@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>QuizFeira — IA & Meio Ambiente</title>
+<title>Quizzes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1071,16 +1071,16 @@ Data.refreshQuizzes = async function(){
   return true;
 };
 
-Data.saveQuiz = async function(quiz){
+Data.save = async function(){
   if (!cloud){
-    var isNew = !state.quizzes[quiz.id];
-    state.quizzes[quiz.id] = quiz;
-    if (isNew){ state.order.push(quiz.id); state.results[quiz.id] = state.results[quiz.id] || []; }
+    var isNew = !state.zes[.id];
+    state.zes[.id] = ;
+    if (isNew){ state.order.push(.id); state.results[.id] = state.results[.id] || []; }
     persist();
     return { ok: true };
   }
   try {
-    var r = await sb.from('quizzes').upsert(quizToRow(quiz));
+    var r = await sb.from('zes').upsert(ToRow());
     if (r.error){ if (isNetErr(r.error)) setNet(false); return { ok: false, msg: errMsg(r.error) }; }
   } catch(e){ setNet(false); return { ok: false, msg: 'sem conexão com a internet' }; }
   setNet(true);
@@ -1709,7 +1709,7 @@ function renderDashboard(){
   viewEl.innerHTML =
     '<div class="hero">' +
       '<span class="eyebrow-tag">🔬 Feira de Ciências</span>' +
-      '<h1 style="margin-top:10px;">Quizzes sobre IA & Meio Ambiente</h1>' +
+      '<h1 style="margin-top:10px;">Quizzes</h1>' +
       '<p>'+heroP+'</p>' +
       heroBtns +
     '</div>' +
