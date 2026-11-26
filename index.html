@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>QuizFeira — IA & Meio Ambiente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+
+    --font-display: 'Baloo 2', ui-rounded, 'Segoe UI Rounded', system-ui, sans-serif;
+    --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+
+    --c-bg: #F1F7F2;
+    --c-bg-alt: #E4F0E6;
+    --c-ink: #10231C;
+    --c-ink-soft: #4C6259;
+    --c-signal: #6C4CF5;
+    --c-signal-ink: #4B33C4;
+    --c-signal-soft: #ECE7FF;
+    --c-growth: #2F9E52;
+    --c-growth-ink: #1F7A3E;
+    --c-growth-soft: #E1F3E5;
+    --c-spark: #FF8A3D;
+    --c-spark-ink: #D9660F;
+    --c-spark-soft: #FFEADB;
+    --c-danger: #E14F4F;
+    --c-danger-soft: #FCE4E4;
+    --c-card: #FFFFFF;
+    --c-border: rgba(16,35,28,0.12);
+    --c-border-soft: rgba(16,35,28,0.07);
+    --shadow-card: 0 10px 28px rgba(16,35,28,0.09);
+    --shadow-pop: 0 16px 40px rgba(16,35,28,0.18);
+    --radius-lg: 28px;
+    --radius-md: 18px;
+    --radius-sm: 12px;
+  }
+
+  :root:not([data-theme="light"]) {
+    @media (prefers-color-scheme: dark) {
+      --c-bg: #0C1913;
+      --c-bg-alt: #12211A;
+      --c-ink: #EAF3EC;
+      --c-ink-soft: #A9C2B7;
+      --c-signal-soft: #241E47;
+      --c-growth-soft: #163723;
+      --c-spark-soft: #3A2412;
+      --c-danger-soft: #3B1C1C;
+      --c-card: #142418;
+      --c-border: rgba(234,243,236,0.14);
+      --c-border-soft: rgba(234,243,236,0.08);
+      --shadow-card: 0 10px 28px rgba(0,0,0,0.35);
+      --shadow-pop: 0 20px 48px rgba(0,0,0,0.5);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --c-bg: #0C1913;
+    --c-bg-alt: #12211A;
+    --c-ink: #EAF3EC;
+    --c-ink-soft: #A9C2B7;
+    --c-signal-soft: #241E47;
+    --c-growth-soft: #163723;
+    --c-spark-soft: #3A2412;
+    --c-danger-soft: #3B1C1C;
+    --c-card: #142418;
+    --c-border: rgba(234,243,236,0.14);
+    --c-border-soft: rgba(234,243,236,0.08);
+    --shadow-card: 0 10px 28px rgba(0,0,0,0.35);
+    --shadow-pop: 0 20px 48px rgba(0,0,0,0.5);
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--c-bg);
+    color: var(--c-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100%;
+    transition: background .25s ease, color .25s ease;
+  }
+
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+
+  a { color: inherit; }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+
+  input, textarea, select {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--c-signal);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  /* ---------- layout shell ---------- */
+  #app-shell {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .topbar {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    background: color-mix(in srgb, var(--c-bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--c-border-soft);
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.2px;
+    background: none;
+    border: none;
+    color: var(--c-ink);
+    padding: 4px 2px;
+  }
+  .wordmark .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--c-signal), var(--c-growth));
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .icon-btn {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--c-border);
+    background: var(--c-card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    transition: transform .15s ease, background .15s ease;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { transform: translateY(-1px); background: var(--c-bg-alt); }
+  .icon-btn:active { transform: translateY(0); }
+
+  main#view {
+    flex: 1;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  @media (max-width: 640px) {
+    main#view { padding: 20px 14px 48px; }
+    .topbar { padding: 12px 14px; }
+  }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 999px;
+    padding: 12px 22px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    line-height: 1;
+    transition: transform .12s ease, box-shadow .12s ease, background .15s ease, opacity .15s ease;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: var(--c-signal); color: #fff; box-shadow: 0 8px 20px rgba(108,76,245,0.35); }
+  .btn-primary:hover { background: var(--c-signal-ink); }
+  .btn-growth { background: var(--c-growth); color: #fff; box-shadow: 0 8px 20px rgba(47,158,82,0.32); }
+  .btn-growth:hover { background: var(--c-growth-ink); }
+  .btn-ghost { background: transparent; color: var(--c-ink); border: 1.5px solid var(--c-border); }
+  .btn-ghost:hover { background: var(--c-bg-alt); }
+  .btn-soft { background: var(--c-signal-soft); color: var(--c-signal-ink); }
+  .btn-soft:hover { filter: brightness(0.97); }
+  .btn-danger { background: var(--c-danger-soft); color: var(--c-danger); }
+  .btn-danger:hover { filter: brightness(0.95); }
+  .btn-sm { padding: 8px 14px; font-size: 0.82rem; border-radius: 999px; }
+  .btn-block { width: 100%; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+  /* ---------- typography ---------- */
+  h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.15; }
+  .eyebrow-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--c-growth-ink);
+    background: var(--c-growth-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  p { color: var(--c-ink-soft); line-height: 1.55; margin: 0; }
+  label { font-size: 0.85rem; font-weight: 700; color: var(--c-ink-soft); display: block; margin-bottom: 6px; }
+
+  .field {
+    width: 100%;
+    padding: 13px 15px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--c-border);
+    background: var(--c-card);
+    color: var(--c-ink);
+  }
+  .field:focus { border-color: var(--c-signal); }
+  textarea.field { resize: vertical; min-height: 70px; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--c-signal-soft), var(--c-growth-soft));
+    padding: 40px 36px;
+    margin-bottom: 32px;
+    border: 1px solid var(--c-border-soft);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 220px; height: 220px;
+    border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+    background: linear-gradient(135deg, var(--c-signal), var(--c-growth));
+    opacity: 0.22;
+  }
+  .hero h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); max-width: 16ch; position: relative; }
+  .hero p { max-width: 46ch; margin-top: 12px; font-size: 1.02rem; position: relative; }
+  .hero .btn-row { margin-top: 22px; position: relative; }
+  @media (max-width: 640px) { .hero { padding: 28px 22px; } }
+
+  /* ---------- quiz cards grid ---------- */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .section-head h2 { font-size: 1.3rem; }
+
+  .quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+  }
+
+  .quiz-card {
+    position: relative;
+    background: var(--c-card);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--c-border-soft);
+    box-shadow: var(--shadow-card);
+    padding: 22px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .quiz-card::before {
+    content: "";
+    position: absolute;
+    top: -34px; right: -34px;
+    width: 96px; height: 96px;
+    border-radius: 38% 62% 55% 45% / 48% 40% 60% 52%;
+    opacity: 0.9;
+  }
+  .quiz-card.accent-signal::before { background: var(--c-signal-soft); }
+  .quiz-card.accent-growth::before { background: var(--c-growth-soft); }
+  .quiz-card.accent-spark::before { background: var(--c-spark-soft); }
+
+  .quiz-card .qcount {
+    font-family: var(--font-display);
+    font-size: 2.1rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .quiz-card.accent-signal .qcount { color: var(--c-signal); }
+  .quiz-card.accent-growth .qcount { color: var(--c-growth); }
+  .quiz-card.accent-spark .qcount { color: var(--c-spark-ink); }
+  .quiz-card .qcount-label { font-size: 0.78rem; color: var(--c-ink-soft); font-weight: 600; margin-top: -6px; }
+
+  .quiz-card h3 { font-size: 1.18rem; margin-top: 4px; position: relative; }
+  .quiz-card .qtheme { font-size: 0.85rem; color: var(--c-ink-soft); }
+  .quiz-card .qmeta { font-size: 0.78rem; color: var(--c-ink-soft); display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+  .quiz-card .qactions { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    border: 2px dashed var(--c-border);
+    border-radius: var(--radius-md);
+    color: var(--c-ink-soft);
+  }
+  .empty-state h3 { margin-bottom: 8px; color: var(--c-ink); }
+
+  /* ---------- panels/cards ---------- */
+  .panel {
+    background: var(--c-card);
+    border: 1px solid var(--c-border-soft);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-card);
+  }
+  .panel + .panel { margin-top: 18px; }
+  @media (max-width: 640px) { .panel { padding: 18px; } }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ---------- question editor rows ---------- */
+  .qedit-row {
+    border: 1.5px solid var(--c-border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    margin-bottom: 14px;
+    position: relative;
+    background: var(--c-bg-alt);
+  }
+  .qedit-row .qedit-index {
+    position: absolute;
+    top: -12px; left: 16px;
+    background: var(--c-signal);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    padding: 3px 11px;
+    border-radius: 999px;
+  }
+  .qedit-alts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  @media (max-width: 560px) { .qedit-alts { grid-template-columns: 1fr; } }
+  .alt-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--c-card);
+    border: 1.5px solid var(--c-border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px 6px 6px;
+  }
+  .alt-row input[type="radio"] { width: 18px; height: 18px; accent-color: var(--c-growth); flex-shrink: 0; }
+  .alt-row input[type="text"] { border: none; background: transparent; width: 100%; padding: 6px 4px; }
+  .alt-row input[type="text"]:focus { outline: none; }
+  .alt-letter {
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: var(--c-ink-soft);
+    width: 18px;
+    flex-shrink: 0;
+  }
+  .qedit-row .row-tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .mini-fields { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .mini-field { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--c-ink-soft); font-weight: 600; }
+  .mini-field input { width: 62px; padding: 6px 8px; border-radius: 8px; border: 1.5px solid var(--c-border); background: var(--c-card); }
+
+  /* ---------- modal ---------- */
+  .modal-backdrop {
+    position: fixed; inset: 0;
+    background: rgba(10,20,16,0.55);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 200;
+    padding: 20px;
+    animation: fadeIn .18s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal-box {
+    background: var(--c-card);
+    border-radius: var(--radius-md);
+    padding: 26px;
+    max-width: 460px;
+    width: 100%;
+    max-height: 86vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-pop);
+    animation: popIn .18s ease;
+  }
+  .modal-box.wide { max-width: 640px; }
+  @keyframes popIn { from { transform: translateY(10px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal-box h3 { margin-bottom: 6px; }
+  .modal-box .modal-msg { margin: 10px 0 18px; }
+
+  /* ---------- play: registration ---------- */
+  .stage-center {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .register-card {
+    background: var(--c-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-pop);
+    padding: 40px 34px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+  }
+  .register-card .icon-big { font-size: 2.6rem; margin-bottom: 10px; }
+  .register-card h2 { font-size: 1.5rem; margin-bottom: 8px; }
+  .register-card .field { text-align: center; font-size: 1.1rem; font-weight: 700; margin: 18px 0; }
+
+  /* ---------- play stage ---------- */
+  .play-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+  }
+  .progress-dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .progress-dots .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--c-border);
+    transition: background .2s ease, transform .2s ease;
+  }
+  .progress-dots .dot.done { background: var(--c-growth); }
+  .progress-dots .dot.current { background: var(--c-signal); transform: scale(1.3); }
+
+  .score-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--c-spark-soft);
+    color: var(--c-spark-ink);
+    font-weight: 800;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 0.95rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timer-wrap { display: flex; align-items: center; gap: 10px; }
+  .timer-ring {
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    background: conic-gradient(var(--c-signal) calc(var(--pct,100) * 1%), var(--c-border-soft) 0);
+    transition: background .15s linear;
+    position: relative;
+  }
+  .timer-ring::before {
+    content: "";
+    position: absolute; inset: 4px;
+    border-radius: 50%;
+    background: var(--c-bg);
+  }
+  .timer-ring span { position: relative; z-index: 1; }
+  .timer-ring.urgent { background: conic-gradient(var(--c-danger) calc(var(--pct,100) * 1%), var(--c-border-soft) 0); }
+  .timer-ring.urgent span { color: var(--c-danger); }
+
+  .question-card {
+    background: var(--c-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 34px 30px;
+    margin-bottom: 22px;
+    text-align: center;
+  }
+  .question-card .qnum { font-size: 0.82rem; font-weight: 700; color: var(--c-signal); margin-bottom: 10px; }
+  .question-card h2 { font-size: clamp(1.25rem, 3vw, 1.7rem); }
+  @media (max-width: 640px) { .question-card { padding: 24px 18px; } }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 620px) { .options-grid { grid-template-columns: 1fr; } }
+
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 18px 18px;
+    border-radius: var(--radius-md);
+    border: 2px solid transparent;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.02rem;
+    transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+  }
+  .opt-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.04); }
+  .opt-btn:active:not(:disabled) { transform: translateY(0); }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn .opt-shape { font-size: 1.3rem; flex-shrink: 0; }
+  .opt-0 { background: var(--c-signal); }
+  .opt-1 { background: var(--c-growth); }
+  .opt-2 { background: var(--c-spark); color: #3a2000; }
+  .opt-3 { background: #E85A9A; }
+  .opt-btn.faded { opacity: 0.35; filter: grayscale(0.3); }
+  .opt-btn.correct-reveal { outline: 4px solid #1FDB6B; outline-offset: 2px; }
+  .opt-btn.wrong-reveal { outline: 4px solid var(--c-danger); outline-offset: 2px; animation: shake .35s ease; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .feedback-banner {
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    margin-bottom: 16px;
+    animation: popIn .2s ease;
+  }
+  .feedback-banner.ok { background: var(--c-growth-soft); color: var(--c-growth-ink); }
+  .feedback-banner.bad { background: var(--c-danger-soft); color: var(--c-danger); }
+  .feedback-banner.timeout { background: var(--c-bg-alt); color: var(--c-ink-soft); }
+
+  /* ---------- end screen ---------- */
+  .end-card {
+    text-align: center;
+    padding: 44px 30px;
+  }
+  .end-card .score-big {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 10vw, 4.5rem);
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--c-signal), var(--c-growth));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1;
+    margin: 6px 0 4px;
+  }
+  .end-stats {
+    display: flex;
+    justify-content: center;
+    gap: 26px;
+    flex-wrap: wrap;
+    margin: 22px 0 6px;
+  }
+  .end-stat { text-align: center; }
+  .end-stat .n { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; }
+  .end-stat .l { font-size: 0.78rem; color: var(--c-ink-soft); font-weight: 600; }
+
+  /* ---------- ranking ---------- */
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+  .tab-btn {
+    background: var(--c-card);
+    border: 1.5px solid var(--c-border);
+    padding: 9px 18px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--c-ink-soft);
+  }
+  .tab-btn.active { background: var(--c-signal); color: #fff; border-color: var(--c-signal); }
+
+  table.rank-table { width: 100%; border-collapse: collapse; }
+  table.rank-table th {
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: none;
+    color: var(--c-ink-soft);
+    padding: 8px 10px;
+    border-bottom: 2px solid var(--c-border-soft);
+  }
+  table.rank-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--c-border-soft);
+    font-size: 0.92rem;
+  }
+  table.rank-table tr:last-child td { border-bottom: none; }
+  .rank-pos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    font-weight: 800;
+    font-size: 0.8rem;
+    background: var(--c-bg-alt);
+  }
+  .rank-pos.gold { background: #FFD86B; color: #5a4200; }
+  .rank-pos.silver { background: #D9E1E8; color: #4a545c; }
+  .rank-pos.bronze { background: #E8B98A; color: #5a3a1a; }
+  .table-scroll { overflow-x: auto; }
+
+  /* ---------- confetti ---------- */
+  .confetti-layer {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 300;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 9px; height: 14px;
+    opacity: 0.9;
+    animation-name: confetti-fall;
+    animation-timing-function: cubic-bezier(.4,.1,.6,.9);
+    animation-fill-mode: forwards;
+  }
+  @keyframes confetti-fall {
+    to { transform: translateY(110vh) rotate(540deg); opacity: 0.2; }
+  }
+
+  .sparkle-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 250;
+    font-size: 1.4rem;
+    animation: sparkle-pop .6s ease forwards;
+  }
+  @keyframes sparkle-pop {
+    0% { transform: translateY(0) scale(0.6); opacity: 1; }
+    100% { transform: translateY(-40px) scale(1.3); opacity: 0; }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--c-ink);
+    color: var(--c-bg);
+    padding: 12px 20px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    z-index: 400;
+    box-shadow: var(--shadow-pop);
+    animation: toastIn .2s ease;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(8px); } to { opacity: 1; transform: translateX(-50%); } }
+
+  .csv-hint {
+    background: var(--c-bg-alt);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 0.82rem;
+    color: var(--c-ink-soft);
+  }
+  .csv-hint code {
+    background: var(--c-border-soft);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.8em;
+  }
+  .error-list { color: var(--c-danger); font-size: 0.82rem; margin-top: 8px; }
+  .error-list li { margin-bottom: 3px; }
+
+  .divider { height: 1px; background: var(--c-border-soft); margin: 20px 0; }
+
+  .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; }
+  .switch {
+    width: 44px; height: 26px; border-radius: 999px; background: var(--c-border);
+    position: relative; transition: background .15s ease; flex-shrink: 0;
+  }
+  .switch.on { background: var(--c-growth); }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 20px; height: 20px; border-radius: 50%; background: #fff;
+    transition: transform .15s ease;
+  }
+  .switch.on::after { transform: translateX(18px); }
+
+  .breadcrumb-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: none; border: none; color: var(--c-ink-soft);
+    font-weight: 700; font-size: 0.85rem; padding: 6px 0; margin-bottom: 6px;
+  }
+  .breadcrumb-back:hover { color: var(--c-ink); }
+
+  /* ---------- imagens nas questões ---------- */
+  .q-image { margin-top: 16px; }
+  .q-image img { max-width: 100%; max-height: 280px; border-radius: 14px; object-fit: contain; background: var(--c-bg-alt); }
+  .img-fail {
+    display: flex; align-items: center; justify-content: center;
+    min-height: 80px; padding: 12px; border-radius: 12px;
+    background: var(--c-bg-alt); color: var(--c-ink-soft);
+    font-size: 0.85rem; font-weight: 700; border: 2px dashed var(--c-border);
+  }
+  .opt-btn.has-img { align-items: flex-start; }
+  .opt-body { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+  .opt-img img { max-width: 100%; max-height: 150px; border-radius: 10px; background: #fff; display: block; }
+  .opt-img .img-fail { color: #3a3a3a; background: rgba(255,255,255,0.75); }
+  .opt-cap { font-size: 0.92rem; }
+
+  .pre-bar { height: 12px; border-radius: 999px; background: var(--c-border-soft); overflow: hidden; margin-top: 18px; }
+  .pre-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--c-signal), var(--c-growth)); transition: width .2s ease; }
+  .fail-list { list-style: none; padding: 0; margin: 14px 0; text-align: left; font-size: 0.82rem; }
+  .fail-list li { padding: 8px 0; border-bottom: 1px solid var(--c-border-soft); word-break: break-all; color: var(--c-ink-soft); }
+  .fail-list code { font-size: 0.78rem; color: var(--c-ink); }
+
+  /* editor: tipo e imagens */
+  .alt-row.with-img { flex-wrap: wrap; }
+  .alt-img-line, .img-url-line { display: flex; align-items: center; gap: 8px; flex-basis: 100%; }
+  .alt-img-line { padding-left: 26px; padding-bottom: 4px; }
+  .alt-url { flex: 1; min-width: 0; border: 1.5px solid var(--c-border); border-radius: 8px; padding: 6px 8px; background: var(--c-card); }
+  .thumb-status { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; font-weight: 700; flex-shrink: 0; }
+  .thumb { width: 36px; height: 36px; object-fit: cover; border-radius: 6px; border: 1px solid var(--c-border); }
+  .chk.ok { color: var(--c-growth-ink); }
+  .chk.bad { color: var(--c-danger); }
+  .type-row { margin-bottom: 12px; max-width: 340px; }
+
+  /* revisão das questões */
+  .review-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .rv-item { border-radius: var(--radius-md); padding: 14px 16px; background: var(--c-bg-alt); text-align: left; border-left: 6px solid var(--c-border); }
+  .rv-item.ok { border-left-color: var(--c-growth); }
+  .rv-item.bad { border-left-color: var(--c-danger); }
+  .rv-item.timeout { border-left-color: var(--c-spark); }
+  .rv-head { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; }
+  .rv-head .rv-icon { flex-shrink: 0; }
+  .rv-qimg img { max-height: 90px; max-width: 100%; border-radius: 8px; margin-top: 8px; display: block; }
+  .rv-ans { font-size: 0.86rem; margin-top: 8px; color: var(--c-ink-soft); display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; }
+  .rv-ans b { color: var(--c-ink); }
+  .rv-val { display: inline-flex; flex-direction: column; gap: 4px; }
+  .rv-val img { max-height: 64px; max-width: 160px; border-radius: 8px; display: block; }
+  .rv-calc { margin-top: 10px; font-size: 0.84rem; font-weight: 600; padding: 8px 12px; border-radius: 10px; background: var(--c-card); color: var(--c-ink); display: inline-block; }
+  .rv-meta { font-size: 0.78rem; color: var(--c-ink-soft); margin-top: 6px; }
+  .breakdown { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .breakdown span { background: var(--c-spark-soft); color: var(--c-spark-ink); font-weight: 700; font-size: 0.8rem; padding: 6px 12px; border-radius: 999px; }
+
+  /* ---------- nuvem: chip de conexão, telão ---------- */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 40px;
+    border: 1px solid var(--c-border); background: var(--c-card); color: var(--c-ink);
+    border-radius: 999px; padding: 0 14px; font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+  }
+  .chip:hover { background: var(--c-bg-alt); }
+  @media (max-width: 560px) {
+    .chip-txt { display: none; }
+    .chip { padding: 0 11px; }
+    .wordmark span:last-child { display: none; }
+    .topbar-actions { gap: 6px; }
+  }
+  .pending-tag { font-size: 0.72rem; font-weight: 700; color: var(--c-spark-ink); background: var(--c-spark-soft); padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .sync-note { margin-top: 18px; font-size: 0.88rem; font-weight: 700; color: var(--c-ink-soft); }
+  .note-bar { background: var(--c-spark-soft); color: var(--c-spark-ink); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.84rem; font-weight: 700; margin-bottom: 14px; }
+
+  .board { max-width: 920px; margin: 0 auto; }
+  .board-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  .board-head h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); }
+  .board-live { font-size: 0.85rem; font-weight: 700; color: var(--c-growth-ink); margin-top: 4px; }
+  .board-list { list-style: none; margin: 0; padding: 0; }
+  .board-row {
+    display: grid; grid-template-columns: 64px 1fr auto auto; gap: 16px; align-items: center;
+    background: var(--c-card); border-radius: 18px; padding: 14px 22px; margin-bottom: 10px;
+    font-size: clamp(1.05rem, 2.4vw, 1.7rem); font-weight: 800; box-shadow: var(--shadow-card);
+  }
+  .board-row.top { background: var(--c-spark-soft); }
+  .board-pos { text-align: center; font-family: var(--font-display); }
+  .board-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .board-meta { font-size: 0.55em; font-weight: 600; color: var(--c-ink-soft); }
+  .board-score { font-family: var(--font-display); color: var(--c-signal); font-variant-numeric: tabular-nums; }
+  @media (max-width: 600px) { .board-row { grid-template-columns: 44px 1fr auto; padding: 12px 14px; } .board-meta { display: none; } }
+</style>
+</head>
+<body>
+<div id="app-shell">
+  <header class="topbar">
+    <button class="wordmark" onclick="App.goDashboard()" aria-label="Ir para o início">
+      <span class="badge">🌱</span>
+      <span>QuizFeira</span>
+    </button>
+    <div class="topbar-actions">
+      <button class="chip" id="net-chip" onclick="App.openSettings()" aria-label="Conexão e dados"></button>
+      <button class="icon-btn" id="btn-auth" title="Área do professor" onclick="App.openAuth()" style="display:none">🔐</button>
+      <button class="icon-btn" id="btn-sound" title="Som" onclick="App.toggleSound()"></button>
+      <button class="icon-btn" id="btn-fullscreen" title="Tela cheia" onclick="App.toggleFullscreen()">⛶</button>
+      <button class="icon-btn" id="btn-theme" title="Aparência" onclick="App.toggleTheme()"></button>
+      <button class="icon-btn" id="btn-settings" title="Conexão e dados" onclick="App.openSettings()">⚙️</button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+<div id="overlay-root"></div>
+
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ================= utilities ================= */
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,9); }
+function esc(str){
+  return String(str==null?'':str).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i=a.length-1; i>0; i--){
+    var j = Math.floor(Math.random()*(i+1));
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+function fmtDate(ts){
+  try {
+    var d = new Date(ts);
+    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+  } catch(e){ return ''; }
+}
+function fmtSec(s){ return (Math.round(s*10)/10).toString().replace('.', ',') + 's'; }
+
+/* ================= configuração / Supabase ================= */
+var CFG = window.QUIZFEIRA_CONFIG || {};
+var sb = null;
+var cloud = false;
+try {
+  if (CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY && window.supabase && typeof window.supabase.createClient === 'function'){
+    sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+    cloud = true;
+  }
+} catch(e){ sb = null; cloud = false; }
+
+/* ================= storage ================= */
+var STORAGE_KEY = 'quizfeira_v1';            // modo local: tudo
+var CACHE_KEY = 'quizfeira_cache_v2';        // modo nuvem: cópia dos quizzes (abre mesmo sem internet)
+var OUTBOX_KEY = 'quizfeira_outbox_v2';      // modo nuvem: resultados ainda não enviados
+var SETTINGS_KEY = 'quizfeira_settings_v2';  // modo nuvem: som e tema
+var ADMIN_HINT_KEY = 'quizfeira_admin_hint_v2';
+var state = null;
+var isAdmin = !cloud;          // no modo local o dono do aparelho é o "professor"
+var accountEmail = '';
+var netOnline = true;
+var loadingQuizzes = cloud;
+var loadFailed = false;
+
+function newId(){
+  try { if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID(); } catch(e){}
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c){
+    var r = Math.random()*16|0, v = c === 'x' ? r : (r&3|8);
+    return v.toString(16);
+  });
+}
+
+function defaultState(){
+  return { quizzes: {}, results: {}, stats: {}, settings: { sound: true, theme: 'system' }, order: [] };
+}
+
+function loadState(){
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    var parsed = JSON.parse(raw);
+    if (!parsed.quizzes) parsed.quizzes = {};
+    if (!parsed.results) parsed.results = {};
+    if (!parsed.stats) parsed.stats = {};
+    if (!parsed.settings) parsed.settings = { sound: true, theme: 'system' };
+    if (!parsed.order) parsed.order = Object.keys(parsed.quizzes);
+    return parsed;
+  } catch(e){ return null; }
+}
+
+function persist(){
+  try {
+    if (cloud){
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ quizzes: state.quizzes, order: state.order, stats: state.stats }));
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+  } catch(e){ showToast('Não foi possível salvar (armazenamento indisponível).'); }
+}
+
+function seedDemoQuiz(){
+  var qid = uid();
+  var mk = function(text, alts, correctIdx){
+    return { id: uid(), text: text, options: alts, correctIndex: correctIdx, points: 100, timeLimit: 20 };
+  };
+  var quiz = {
+    id: qid,
+    title: 'IA & Meio Ambiente — Feira de Ciências',
+    theme: 'Inteligência Artificial e sustentabilidade',
+    description: 'Quiz de exemplo pronto para usar no estande da feira. Edite como quiser!',
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    questions: [
+      mk('Qual gás é o principal responsável pelo efeito estufa?', ['Gás carbônico (CO₂)','Gás hélio','Gás nitrogênio','Gás nobre'], 0),
+      mk('O que significa a sigla "IA"?', ['Inteligência Artificial','Internet Avançada','Informação Automática','Interface Analógica'], 0),
+      mk('Qual dessas é uma fonte de energia renovável?', ['Carvão mineral','Energia solar','Petróleo','Gás natural'], 1),
+      mk('Como a IA pode ajudar no combate ao desmatamento?', ['Analisando imagens de satélite para detectar áreas desmatadas','Aumentando a extração de madeira','Substituindo fiscais por robôs cortadores',''], 0),
+      mk('O que é "aprendizado de máquina" (machine learning)?', ['Um tipo de máquina industrial','Um método pelo qual computadores aprendem padrões a partir de dados','Um sistema de reciclagem','Um tipo de motor elétrico'], 1),
+      mk('Qual prática ajuda a reduzir a pegada de carbono no dia a dia?', ['Usar transporte coletivo ou bicicleta','Deixar aparelhos ligados sem uso','Aumentar o consumo de descartáveis',''], 0),
+      mk('Sensores e IA podem ser usados para monitorar qual recurso natural?', ['Apenas o clima','Apenas a fauna','Qualidade da água, ar e solo','Nenhum recurso natural'], 2),
+      mk('O que é economia circular?', ['Um modelo que reaproveita e recicla materiais para reduzir desperdício','Um tipo de moeda digital','Um sistema bancário','Uma forma de transporte'], 0)
+    ]
+  };
+  state.quizzes[qid] = quiz;
+  state.order.push(qid);
+  state.results[qid] = [];
+}
+
+function initState(){
+  if (cloud){
+    state = defaultState();
+    try {
+      var s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null');
+      if (s) state.settings = Object.assign(state.settings, s);
+    } catch(e){}
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (c && c.quizzes){ state.quizzes = c.quizzes; state.order = c.order || Object.keys(c.quizzes); state.stats = c.stats || {}; }
+    } catch(e){}
+    return;
+  }
+  state = loadState();
+  if (!state){
+    state = defaultState();
+    seedDemoQuiz();
+    persist();
+  }
+}
+
+/* ================= camada de dados (nuvem x local) ================= */
+var Data = {};
+
+function isNetErr(err){
+  if (!err) return false;
+  return !(err.code && String(err.code).length);   // resposta do servidor sempre traz "code"; falha de rede não
+}
+function errMsg(err){
+  if (!err) return '';
+  return isNetErr(err) ? 'sem conexão com a internet' : (err.message || 'erro desconhecido');
+}
+
+function rowToQuiz(r){
+  return {
+    id: r.id, title: r.title, theme: r.theme || '', description: r.description || '',
+    createdAt: Date.parse(r.created_at) || Date.now(), updatedAt: Date.parse(r.updated_at) || Date.now(),
+    questions: (r.questions || []).map(normQ)
+  };
+}
+function quizToRow(q){
+  return { id: q.id, title: q.title, theme: q.theme || '', description: q.description || '', questions: q.questions };
+}
+function rowToResult(r, ts){
+  return {
+    id: r.id, playerName: r.player_name, score: r.score,
+    correctCount: r.correct_count, wrongCount: r.wrong_count, totalQuestions: r.total_questions,
+    avgTimeSec: Number(r.avg_time_sec) || 0,
+    timestamp: ts || Date.parse(r.created_at) || Date.now(),
+    details: r.details || null
+  };
+}
+
+/* ---- fila de envio (resultados feitos sem internet) ---- */
+function outboxGet(){ try { return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); } catch(e){ return []; } }
+function outboxSet(a){
+  try { localStorage.setItem(OUTBOX_KEY, JSON.stringify(a)); } catch(e){}
+  refreshNetChip();
+}
+function outboxAdd(row){
+  var a = outboxGet();
+  a.push({ row: row, ts: Date.now() });
+  outboxSet(a);
+}
+var flushing = false;
+async function flushOutbox(){
+  if (!cloud || flushing) return;
+  var a = outboxGet();
+  if (!a.length) return;
+  flushing = true;
+  var keep = [], sent = 0, dropped = 0, lastErr = '', i = 0;
+  try {
+    for (i = 0; i < a.length; i++){
+      if (keep.length){ keep.push(a[i]); continue; }       // depois de uma falha de rede, para de tentar
+      var r = await sb.from('results').insert(a[i].row);
+      if (!r.error || r.error.code === '23505'){ sent++; continue; }
+      if (isNetErr(r.error)){ keep.push(a[i]); continue; }
+      dropped++; lastErr = r.error.message || '';
+      console.warn('Resultado recusado pelo servidor:', r.error);
+    }
+  } catch(e){ keep = keep.concat(a.slice(i)); }
+  flushing = false;
+  netOnline = keep.length === 0 ? true : false;
+  outboxSet(keep);
+  if (sent) showToast(sent + ' resultado(s) enviado(s) ao ranking.');
+  if (dropped) showToast(dropped + ' resultado(s) recusado(s): ' + lastErr);
+  if (sent) liveRefresh();
+}
+
+function setNet(ok){
+  netOnline = ok;
+  refreshNetChip();
+  if (ok && outboxGet().length) flushOutbox();
+}
+
+/* ---- quizzes ---- */
+Data.refreshQuizzes = async function(){
+  if (!cloud) return true;
+  var q;
+  try { q = await sb.from('quizzes').select('*').order('created_at', { ascending: true }); }
+  catch(e){ setNet(false); return false; }
+  if (q.error){ if (isNetErr(q.error)) setNet(false); return false; }
+  var st = null;
+  try { st = await sb.from('quiz_stats').select('*'); } catch(e){ st = null; }
+  state.quizzes = {}; state.order = [];
+  (q.data || []).forEach(function(r){ var z = rowToQuiz(r); state.quizzes[z.id] = z; state.order.push(z.id); });
+  if (st && !st.error){
+    state.stats = {};
+    (st.data || []).forEach(function(s){ state.stats[s.quiz_id] = { plays: s.plays, best: s.best }; });
+  }
+  persist();
+  setNet(true);
+  return true;
+};
+
+Data.saveQuiz = async function(quiz){
+  if (!cloud){
+    var isNew = !state.quizzes[quiz.id];
+    state.quizzes[quiz.id] = quiz;
+    if (isNew){ state.order.push(quiz.id); state.results[quiz.id] = state.results[quiz.id] || []; }
+    persist();
+    return { ok: true };
+  }
+  try {
+    var r = await sb.from('quizzes').upsert(quizToRow(quiz));
+    if (r.error){ if (isNetErr(r.error)) setNet(false); return { ok: false, msg: errMsg(r.error) }; }
+  } catch(e){ setNet(false); return { ok: false, msg: 'sem conexão com a internet' }; }
+  setNet(true);
+  quiz.updatedAt = Date.now();
+  if (!state.quizzes[quiz.id]) state.order.push(quiz.id);
+  state.quizzes[quiz.id] = quiz;
+  persist();
+  return { ok: true };
+};
+
+Data.deleteQuiz = async function(id){
+  if (cloud){
+    try {
+      var r = await sb.from('quizzes').delete().eq('id', id).select('id');
+      if (r.error) return { ok: false, msg: errMsg(r.error) };
+      if (!r.data || !r.data.length) return { ok: false, msg: 'sem permissão (entre como professor)' };
+    } catch(e){ return { ok: false, msg: 'sem conexão com a internet' }; }
+  }
+  delete state.quizzes[id]; delete state.results[id]; delete state.stats[id];
+  state.order = state.order.filter(function(x){ return x !== id; });
+  persist();
+  return { ok: true };
+};
+
+/* ---- resultados ---- */
+Data.loadResults = async function(quizId, mode){
+  if (!cloud) return true;
+  var cols = 'id,player_name,score,correct_count,wrong_count,total_questions,avg_time_sec,created_at';
+  var r;
+  try {
+    var qb = sb.from('results').select(cols).eq('quiz_id', quizId);
+    qb = (mode === 'history')
+      ? qb.order('created_at', { ascending: false })
+      : qb.order('score', { ascending: false }).order('avg_time_sec', { ascending: true });
+    r = await qb.limit(1000);
+  } catch(e){ setNet(false); return false; }
+  if (r.error){ if (isNetErr(r.error)) setNet(false); return false; }
+  state.results[quizId] = (r.data || []).map(function(x){ var o = rowToResult(x); o.hasDetails = true; return o; });
+  setNet(true);
+  return true;
+};
+
+Data.loadDetails = async function(res){
+  if (res.details) return res.details;
+  if (!cloud) return null;
+  try {
+    var r = await sb.from('results').select('details').eq('id', res.id).single();
+    if (r.error || !r.data) return null;
+    res.details = r.data.details || null;
+    return res.details;
+  } catch(e){ return null; }
+};
+
+Data.saveResult = async function(quizId, res){
+  if (!cloud) return 'local';
+  var row = {
+    id: res.id, quiz_id: quizId, player_name: res.playerName, score: res.score,
+    correct_count: res.correctCount, wrong_count: res.wrongCount, total_questions: res.totalQuestions,
+    avg_time_sec: Math.round(res.avgTimeSec * 100) / 100, details: res.details
+  };
+  try {
+    var r = await sb.from('results').insert(row);
+    if (!r.error || r.error.code === '23505'){ setNet(true); return 'ok'; }
+    if (isNetErr(r.error)){ outboxAdd(row); setNet(false); return 'queued'; }
+    return 'error:' + (r.error.message || 'erro desconhecido');
+  } catch(e){
+    outboxAdd(row); setNet(false); return 'queued';
+  }
+};
+
+Data.placeOf = async function(quizId, res){
+  if (!cloud) return null;
+  var avg = Math.round(res.avgTimeSec * 100) / 100;
+  try {
+    var r = await sb.from('results').select('id', { count: 'exact', head: true })
+      .eq('quiz_id', quizId)
+      .or('score.gt.' + res.score + ',and(score.eq.' + res.score + ',avg_time_sec.lt.' + avg + ')');
+    if (r.error || r.count == null) return null;
+    return r.count + 1;
+  } catch(e){ return null; }
+};
+
+Data.clearResults = async function(quizId){
+  if (cloud){
+    try {
+      var r = await sb.from('results').delete().eq('quiz_id', quizId);
+      if (r.error) return { ok: false, msg: errMsg(r.error) };
+    } catch(e){ return { ok: false, msg: 'sem conexão com a internet' }; }
+    delete state.stats[quizId];
+  }
+  state.results[quizId] = [];
+  persist();
+  return { ok: true };
+};
+
+function quizStats(id){
+  if (cloud){ var s = state.stats[id]; return { plays: s ? s.plays : 0, best: s ? s.best : 0 }; }
+  var rs = state.results[id] || [];
+  return { plays: rs.length, best: rs.reduce(function(m, r){ return Math.max(m, r.score); }, 0) };
+}
+
+function visibleResults(quizId){
+  var list = (state.results[quizId] || []).slice();
+  if (cloud){
+    var seen = {};
+    list.forEach(function(r){ seen[r.id] = true; });
+    outboxGet().forEach(function(e){
+      if (e.row.quiz_id === quizId && !seen[e.row.id]){
+        var o = rowToResult(e.row, e.ts);
+        o.pending = true; o.hasDetails = true;
+        list.push(o);
+      }
+    });
+  }
+  return list;
+}
+
+/* ---- login do professor ---- */
+async function checkAdmin(){
+  if (!cloud){ isAdmin = true; return; }
+  var s = null;
+  try { s = await sb.auth.getSession(); } catch(e){ s = null; }
+  var session = s && s.data && s.data.session;
+  if (!session){
+    isAdmin = false; accountEmail = '';
+    try { localStorage.removeItem(ADMIN_HINT_KEY); } catch(e){}
+    return;
+  }
+  accountEmail = (session.user && session.user.email) || 'conta';
+  var r;
+  try { r = await sb.rpc('is_admin'); } catch(e){ r = { error: { message: 'rede' } }; }
+  if (!r.error){
+    isAdmin = (r.data === true);
+    try { if (isAdmin) localStorage.setItem(ADMIN_HINT_KEY, session.user.id); else localStorage.removeItem(ADMIN_HINT_KEY); } catch(e){}
+    return;
+  }
+  if (isNetErr(r.error)){
+    // sem internet: mantém o último resultado conhecido (o servidor continua exigindo permissão de verdade)
+    try { isAdmin = localStorage.getItem(ADMIN_HINT_KEY) === session.user.id; } catch(e){ isAdmin = false; }
+    return;
+  }
+  isAdmin = false;
+}
+
+function guard(fn){
+  return function(){
+    if (!isAdmin){
+      showToast('Entre como professor para fazer isso.');
+      if (cloud) App.openAuth();
+      return;
+    }
+    return fn.apply(this, arguments);
+  };
+}
+
+/* ---- atualização ao vivo ---- */
+var rtChannel = null;
+var liveTimer = null;
+var lastLive = 0;
+/* junta vários eventos seguidos e, no máximo, uma atualização a cada ~4 s por aparelho
+   (com dezenas de alunos jogando ao mesmo tempo, isso evita sobrecarregar o banco) */
+function scheduleLive(){
+  clearTimeout(liveTimer);
+  var wait = Math.max(1200, 4000 - (Date.now() - lastLive));
+  liveTimer = setTimeout(liveRefresh, wait);
+}
+
+function quizzesSig(){
+  return JSON.stringify([state.order, state.order.map(function(id){ var q = state.quizzes[id]; return q ? q.updatedAt : 0; }), state.stats]);
+}
+function resultsSig(qid){ return JSON.stringify((state.results[qid] || []).map(function(r){ return [r.id, r.score]; })); }
+
+async function liveRefresh(){
+  if (!cloud) return;
+  lastLive = Date.now();
+  if (view.name === 'dashboard'){
+    var before = quizzesSig();
+    var ok = await Data.refreshQuizzes();
+    if (ok && view.name === 'dashboard' && quizzesSig() !== before) render(true);
+  } else if (view.name === 'ranking'){
+    var v = view, qid = v.quizId, tab = v.tab, b = resultsSig(qid);
+    var ok2 = await Data.loadResults(qid, tab);
+    if (view === v){
+      var changed = ok2 && resultsSig(qid) !== b;
+      var failedChanged = (v.failed !== !ok2);
+      v.failed = !ok2;
+      if (changed || failedChanged) render(true);
+    }
+  } else {
+    Data.refreshQuizzes();
+  }
+}
+
+function startRealtime(){
+  if (!cloud || rtChannel) return;
+  try {
+    rtChannel = sb.channel('quizfeira-live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'results' }, scheduleLive)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'quizzes' }, scheduleLive)
+      .subscribe();
+  } catch(e){ rtChannel = null; }
+}
+
+/* ---- indicadores no topo ---- */
+function refreshNetChip(){
+  var el = document.getElementById('net-chip');
+  if (!el) return;
+  var ico, txt, tip;
+  if (!cloud){ ico = '💾'; txt = 'Modo local'; tip = 'Os dados ficam só neste aparelho'; }
+  else {
+    var n = outboxGet().length;
+    if (n){ ico = '🟠'; txt = n + ' a enviar'; tip = n + ' resultado(s) aguardando internet'; }
+    else if (!netOnline){ ico = '🟠'; txt = 'Sem conexão'; tip = 'Sem conexão com a nuvem'; }
+    else { ico = '🟢'; txt = 'Online'; tip = 'Conectado à nuvem'; }
+  }
+  el.innerHTML = '<span class="chip-ico">' + ico + '</span><span class="chip-txt">' + txt + '</span>';
+  el.title = tip;
+}
+function refreshAuthBtn(){
+  var b = document.getElementById('btn-auth');
+  if (!b) return;
+  if (!cloud){ b.style.display = 'none'; return; }
+  b.style.display = '';
+  b.textContent = isAdmin ? '🔓' : (accountEmail ? '⚠️' : '🔐');
+  b.title = isAdmin ? 'Professor conectado' : (accountEmail ? 'Esta conta não tem permissão de professor' : 'Entrar como professor');
+}
+
+/* ================= sound ================= */
+var audioCtx = null;
+function ensureAudio(){
+  if (!state.settings.sound) return null;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch(e){ return null; }
+}
+function tone(freq, dur, type, delay, vol){
+  var ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.value = freq;
+    var t0 = ctx.currentTime + (delay||0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol||0.12, t0+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0+dur+0.02);
+  } catch(e){}
+}
+var SFX = {
+  correct: function(){ tone(523,0.13,'triangle',0); tone(784,0.18,'triangle',0.1); },
+  wrong: function(){ tone(180,0.28,'sawtooth',0,0.09); },
+  tick: function(){ tone(880,0.05,'square',0,0.04); },
+  tada: function(){ tone(523,0.12,'triangle',0); tone(659,0.12,'triangle',0.11); tone(784,0.12,'triangle',0.22); tone(1047,0.3,'triangle',0.33); },
+  click: function(){ tone(440,0.05,'sine',0,0.05); }
+};
+
+/* ================= confetti / sparkle ================= */
+var CONFETTI_COLORS = ['#6C4CF5','#2F9E52','#FF8A3D','#E85A9A','#1FDB6B','#FFD86B'];
+function burstConfetti(count){
+  var layer = document.createElement('div');
+  layer.className = 'confetti-layer';
+  document.getElementById('overlay-root').appendChild(layer);
+  var n = count || 90;
+  for (var i=0;i<n;i++){
+    var p = document.createElement('div');
+    p.className = 'confetti-piece';
+    var left = Math.random()*100;
+    var dur = 2.2 + Math.random()*1.6;
+    var delay = Math.random()*0.5;
+    var color = CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)];
+    p.style.left = left+'vw';
+    p.style.background = color;
+    p.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+    p.style.animationDuration = dur+'s';
+    p.style.animationDelay = delay+'s';
+    layer.appendChild(p);
+  }
+  setTimeout(function(){ layer.remove(); }, 4200);
+}
+function sparkleAt(x, y, emoji){
+  var el = document.createElement('div');
+  el.className = 'sparkle-burst';
+  el.textContent = emoji || '✨';
+  el.style.left = x+'px';
+  el.style.top = y+'px';
+  document.getElementById('overlay-root').appendChild(el);
+  setTimeout(function(){ el.remove(); }, 650);
+}
+
+function showToast(msg){
+  var existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.getElementById('overlay-root').appendChild(t);
+  setTimeout(function(){ t.remove(); }, 2600);
+}
+
+/* ================= modal ================= */
+function closeModal(){
+  var root = document.getElementById('overlay-root');
+  var bd = root.querySelector('.modal-backdrop');
+  if (bd) bd.remove();
+}
+function openModal(innerHtml, opts){
+  closeModal();
+  var bd = document.createElement('div');
+  bd.className = 'modal-backdrop';
+  bd.addEventListener('mousedown', function(e){
+    if (e.target === bd && !(opts && opts.persistent)) closeModal();
+  });
+  var box = document.createElement('div');
+  box.className = 'modal-box' + (opts && opts.wide ? ' wide' : '');
+  box.innerHTML = innerHtml;
+  bd.appendChild(box);
+  document.getElementById('overlay-root').appendChild(bd);
+  return box;
+}
+function confirmModal(title, message, confirmLabel, onConfirm, danger){
+  var box = openModal(
+    '<h3>'+esc(title)+'</h3>' +
+    '<p class="modal-msg">'+esc(message)+'</p>' +
+    '<div class="btn-row">' +
+      '<button class="btn '+(danger?'btn-danger':'btn-primary')+'" id="modal-confirm-yes">'+esc(confirmLabel||'Confirmar')+'</button>' +
+      '<button class="btn btn-ghost" id="modal-confirm-no">Cancelar</button>' +
+    '</div>'
+  );
+  box.querySelector('#modal-confirm-yes').onclick = function(){ closeModal(); onConfirm(); };
+  box.querySelector('#modal-confirm-no').onclick = closeModal;
+}
+function infoModal(title, html){
+  var box = openModal('<h3>'+esc(title)+'</h3><div class="modal-msg">'+html+'</div><div class="btn-row"><button class="btn btn-primary" id="modal-ok">Entendi</button></div>');
+  box.querySelector('#modal-ok').onclick = closeModal;
+}
+
+/* ================= CSV ================= */
+/* ---- tipos de questão / imagens ---- */
+var QTYPES = {
+  texto: 'Somente texto',
+  img_enunciado: 'Imagem no enunciado',
+  img_alternativas: 'Imagens nas alternativas',
+  img_ambos: 'Imagem no enunciado e nas alternativas'
+};
+function typeHasStmtImg(t){ return t === 'img_enunciado' || t === 'img_ambos'; }
+function typeHasOptImg(t){ return t === 'img_alternativas' || t === 'img_ambos'; }
+function isValidImgUrl(u){ return /^https?:\/\/[^\s]+$/i.test(u || ''); }
+function normQ(q){
+  if (!QTYPES[q.type]) q.type = 'texto';
+  if (typeof q.image !== 'string') q.image = '';
+  if (!Array.isArray(q.optionImages)) q.optionImages = [];
+  while (q.optionImages.length < 4) q.optionImages.push('');
+  return q;
+}
+
+var CSV_HEADERS = ['pergunta','alternativa_a','alternativa_b','alternativa_c','alternativa_d','resposta_correta','pontos','tempo_segundos','imagem_enunciado','imagem_a','imagem_b','imagem_c','imagem_d'];
+
+function csvEscape(v){
+  v = String(v==null?'':v);
+  if (/[",\n]/.test(v)) return '"' + v.replace(/"/g,'""') + '"';
+  return v;
+}
+function csvRow(text, opts, letter, pts, time, stmtImg, optImgs){
+  return [
+    csvEscape(text),
+    csvEscape(opts[0]||''), csvEscape(opts[1]||''), csvEscape(opts[2]||''), csvEscape(opts[3]||''),
+    letter, pts, time,
+    csvEscape(stmtImg||''),
+    csvEscape(optImgs[0]||''), csvEscape(optImgs[1]||''), csvEscape(optImgs[2]||''), csvEscape(optImgs[3]||'')
+  ].join(',');
+}
+function questionsToCSV(questions){
+  var lines = [CSV_HEADERS.join(',')];
+  questions.forEach(function(q){
+    normQ(q);
+    lines.push(csvRow(
+      q.text, q.options, 'abcd'[q.correctIndex] || 'a', q.points, q.timeLimit,
+      typeHasStmtImg(q.type) ? q.image : '',
+      typeHasOptImg(q.type) ? q.optionImages : ['','','','']
+    ));
+  });
+  return lines.join('\r\n');
+}
+function parseCSV(text){
+  var rows = [];
+  var row = [], field = '', inQuotes = false;
+  text = text.replace(/^\uFEFF/, '').replace(/\r\n/g,'\n').replace(/\r/g,'\n');
+  for (var i=0;i<text.length;i++){
+    var c = text[i];
+    if (inQuotes){
+      if (c === '"'){
+        if (text[i+1] === '"'){ field += '"'; i++; }
+        else inQuotes = false;
+      } else field += c;
+    } else {
+      if (c === '"') inQuotes = true;
+      else if (c === ','){ row.push(field); field=''; }
+      else if (c === '\n'){ row.push(field); rows.push(row); row=[]; field=''; }
+      else field += c;
+    }
+  }
+  if (field.length>0 || row.length>0){ row.push(field); rows.push(row); }
+  return rows.filter(function(r){ return r.length>1 || (r.length===1 && r[0].trim()!==''); });
+}
+function csvRowsToQuestions(rows, defaults){
+  if (!rows.length) return { questions: [], errors: ['Arquivo vazio.'] };
+  var header = rows[0].map(function(h){ return h.trim().toLowerCase(); });
+  var idx = {};
+  CSV_HEADERS.forEach(function(h){ idx[h] = header.indexOf(h); });
+  if (idx.pergunta === -1 || idx.resposta_correta === -1){
+    return { questions: [], errors: ['O arquivo precisa ter pelo menos as colunas "pergunta" e "resposta_correta". Baixe o modelo para conferir o formato.'] };
+  }
+  var questions = [];
+  var errors = [];
+  for (var r=1; r<rows.length; r++){
+    var row = rows[r];
+    var get = function(key){ return idx[key]>=0 && row[idx[key]]!=null ? row[idx[key]].trim() : ''; };
+    var text = get('pergunta');
+    var stmtImg = get('imagem_enunciado');
+    if (!text && !stmtImg) continue;
+    var opts = [get('alternativa_a'), get('alternativa_b'), get('alternativa_c'), get('alternativa_d')];
+    var optImgs = [get('imagem_a'), get('imagem_b'), get('imagem_c'), get('imagem_d')];
+    var badUrls = [stmtImg].concat(optImgs).filter(function(u){ return u && !isValidImgUrl(u); });
+    if (badUrls.length){
+      errors.push('Linha '+(r+1)+': link de imagem inválido ("'+badUrls[0].slice(0,50)+'"). Use o endereço completo, começando com http:// ou https://.');
+      continue;
+    }
+    var hasOptImg = optImgs.some(function(u){ return !!u; });
+    var filled = [0,1,2,3].map(function(i){ return !!(opts[i] || optImgs[i]); });
+    var filledCount = filled.filter(Boolean).length;
+    var letterRaw = get('resposta_correta').toLowerCase().replace(/[^a-d]/g,'');
+    var correctIndex = 'abcd'.indexOf(letterRaw);
+    if (filledCount < 2){
+      errors.push('Linha '+(r+1)+': é preciso ao menos 2 alternativas preenchidas (texto ou imagem).');
+      continue;
+    }
+    if (correctIndex === -1 || !filled[correctIndex]){
+      errors.push('Linha '+(r+1)+': "resposta_correta" precisa ser a/b/c/d e apontar para uma alternativa preenchida.');
+      continue;
+    }
+    var pointsRaw = parseInt(get('pontos'), 10);
+    var timeRaw = parseInt(get('tempo_segundos'), 10);
+    var type = (stmtImg && hasOptImg) ? 'img_ambos' : (stmtImg ? 'img_enunciado' : (hasOptImg ? 'img_alternativas' : 'texto'));
+    questions.push({
+      id: uid(),
+      text: text,
+      type: type,
+      image: stmtImg,
+      options: opts,
+      optionImages: optImgs,
+      correctIndex: correctIndex,
+      points: (isFinite(pointsRaw) && pointsRaw>0) ? pointsRaw : defaults.points,
+      timeLimit: (isFinite(timeRaw) && timeRaw>=5) ? timeRaw : defaults.timeLimit
+    });
+  }
+  return { questions: questions, errors: errors };
+}
+function csvTemplateText(){
+  var E = ['','','',''];
+  var rows = [CSV_HEADERS.join(',')];
+  rows.push(csvRow('Qual gás é o principal responsável pelo efeito estufa?', ['Gás carbônico (CO2)','Gás hélio','Gás nitrogênio','Gás nobre'], 'a', 100, 20, '', E));
+  rows.push(csvRow('Como a Inteligência Artificial pode ajudar o meio ambiente?', ['Prevendo desmatamento por imagens de satélite','Aumentando o consumo de papel','Substituindo florestas por prédios',''], 'a', 100, 20, '', E));
+  rows.push(csvRow('Qual é uma fonte de energia renovável?', ['Petróleo','Energia eólica','',''], 'b', 100, 15, '', E));
+  return rows.join('\r\n');
+}
+
+function offerDownload(filename, text){
+  try {
+    var mime = /\.json$/i.test(filename) ? 'application/json' : 'text/csv';
+    var blob = new Blob([text], { type: mime + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    showToast('Arquivo "'+filename+'" baixado.');
+  } catch(e){ showCsvFallback(filename, text); }
+}
+function showCsvFallback(filename, text){
+  var box = openModal(
+    '<h3>Copie o conteúdo</h3>' +
+    '<p class="modal-msg">Não foi possível baixar o arquivo automaticamente aqui. Copie o conteúdo abaixo e salve como <strong>'+esc(filename)+'</strong>.</p>' +
+    '<textarea class="field" style="min-height:200px;font-family:monospace;font-size:0.78rem;" readonly>'+esc(text)+'</textarea>' +
+    '<div class="btn-row" style="margin-top:14px;"><button class="btn btn-primary" id="modal-ok2">Fechar</button></div>'
+  , {wide:true});
+  box.querySelector('#modal-ok2').onclick = closeModal;
+  box.querySelector('textarea').addEventListener('click', function(e){ e.target.select(); });
+}
+
+/* ================= scoring ================= */
+function computeQuestionScore(basePoints, timeLimitSec, timeTakenSec, streakBefore){
+  var timeFrac = clamp(1 - (timeTakenSec / timeLimitSec), 0, 1);
+  var speedFactor = 0.5 + 0.5*timeFrac;
+  var speedPts = Math.round(basePoints * speedFactor);
+  var streakBonus = Math.min(streakBefore*10, 50);
+  return { total: speedPts + streakBonus, base: basePoints, speedFactor: speedFactor, speedPts: speedPts, streakBonus: streakBonus };
+}
+
+/* ================= imagens (carregamento e cache) ================= */
+var imgCache = { ok: {}, objs: {} };
+var failedUrls = {};
+
+function loadImage(url){
+  return new Promise(function(resolve){
+    if (imgCache.ok[url]){ resolve({ ok: true }); return; }
+    if (!isValidImgUrl(url)){ resolve({ ok: false, reason: 'endereço inválido (use http:// ou https://)' }); return; }
+    if (location.protocol === 'https:' && /^http:\/\//i.test(url)){
+      resolve({ ok: false, reason: 'links http:// são bloqueados em site seguro — use https://' });
+      return;
+    }
+    var img = new Image();
+    var done = false;
+    var timer = setTimeout(function(){ finish(false, 'demorou demais para carregar (12 s)'); }, 12000);
+    function finish(ok, reason){
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      if (ok){ imgCache.ok[url] = true; imgCache.objs[url] = img; }
+      resolve({ ok: ok, reason: reason });
+    }
+    img.onload = function(){ finish(true); };
+    img.onerror = function(){ finish(false, 'não foi possível carregar (link quebrado, bloqueado ou sem internet)'); };
+    img.referrerPolicy = 'no-referrer';
+    img.src = url;
+  });
+}
+
+function imgHtml(url){
+  if (!url) return '';
+  if (failedUrls[url]) return '<div class="img-fail">🖼️ Imagem indisponível</div>';
+  return '<img src="'+esc(url)+'" alt="" referrerpolicy="no-referrer" onerror="App.imgFail(this)">';
+}
+
+/* ================= app state (transient) ================= */
+var view = { name: 'dashboard', quizId: null, tab: 'ranking' };
+var editDraft = null; // { id(or null), title, theme, description, questions: [...] }
+var playSession = null;
+
+/* ================= rendering ================= */
+var viewEl;
+
+function render(keepScroll){
+  viewEl = document.getElementById('view');
+  if (view.name === 'dashboard') renderDashboard();
+  else if (view.name === 'editor') renderEditor();
+  else if (view.name === 'register') renderRegister();
+  else if (view.name === 'preload') renderPreload();
+  else if (view.name === 'play') renderPlay();
+  else if (view.name === 'end') renderEnd();
+  else if (view.name === 'ranking') renderRanking();
+  refreshTopbarIcons();
+  if (keepScroll !== true) window.scrollTo({top:0, behavior:'instant' in window ? 'instant' : 'auto'});
+}
+
+function refreshTopbarIcons(){
+  document.getElementById('btn-sound').textContent = state.settings.sound ? '🔊' : '🔇';
+  var themeIcon = state.settings.theme === 'dark' ? '🌙' : (state.settings.theme === 'light' ? '☀️' : '🌓');
+  document.getElementById('btn-theme').textContent = themeIcon;
+  refreshNetChip();
+  refreshAuthBtn();
+}
+
+function accentForId(id){
+  var sum = 0;
+  for (var i=0;i<id.length;i++) sum += id.charCodeAt(i);
+  return ['accent-signal','accent-growth','accent-spark'][sum % 3];
+}
+
+/* ---------- dashboard ---------- */
+function renderDashboard(){
+  var ids = state.order.filter(function(id){ return state.quizzes[id]; });
+  var cardsHtml = ids.map(function(id){
+    var q = state.quizzes[id];
+    var st = quizStats(id);
+    return (
+    '<div class="quiz-card '+accentForId(id)+'">' +
+      '<div class="qcount">'+q.questions.length+'</div>' +
+      '<div class="qcount-label">pergunta'+(q.questions.length===1?'':'s')+'</div>' +
+      '<h3>'+esc(q.title)+'</h3>' +
+      '<div class="qtheme">'+esc(q.theme||'')+'</div>' +
+      '<div class="qmeta">' +
+        (st.plays ? '<span>👥 '+st.plays+' participação'+(st.plays===1?'':'ões')+'</span>' : '<span>Nenhuma participação ainda</span>') +
+        (st.best ? '<span>🏆 recorde '+st.best+' pts</span>' : '') +
+      '</div>' +
+      '<div class="qactions">' +
+        '<button class="btn btn-primary btn-sm" onclick="App.startRegister(\''+id+'\')">▶ Jogar</button>' +
+        '<button class="btn btn-ghost btn-sm" onclick="App.showRanking(\''+id+'\')">📊 Ranking</button>' +
+        (cloud ? '<button class="btn btn-ghost btn-sm" onclick="App.copyLink(\''+id+'\')">🔗 Link</button>' : '') +
+        (isAdmin ?
+          '<button class="btn btn-soft btn-sm" onclick="App.editQuiz(\''+id+'\')">✏️ Editar</button>' +
+          '<button class="btn btn-ghost btn-sm" onclick="App.exportQuiz(\''+id+'\')">⬇️ Exportar</button>' +
+          '<button class="btn btn-ghost btn-sm" onclick="App.duplicateQuiz(\''+id+'\')">🧬 Duplicar</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="App.deleteQuiz(\''+id+'\')">🗑️</button>'
+        : '') +
+      '</div>' +
+    '</div>');
+  }).join('');
+
+  var heroP = !cloud
+    ? 'Crie perguntas, sorteie a ordem, cronometre as respostas e acompanhe o ranking dos participantes — tudo funciona neste dispositivo, mesmo sem internet.'
+    : (isAdmin
+        ? 'Crie quizzes, acompanhe o ranking ao vivo e exporte os resultados. Os participantes jogam de qualquer aparelho, pelo link do site.'
+        : 'Escolha um quiz, digite seu nome e dispute o ranking com os outros participantes — ele atualiza ao vivo.');
+  var heroBtns = isAdmin
+    ? '<div class="btn-row">' +
+        '<button class="btn btn-primary" onclick="App.newQuiz()">✨ Criar novo quiz</button>' +
+        '<button class="btn btn-ghost" onclick="App.openImportNew()">📥 Importar de um CSV</button>' +
+      '</div>'
+    : '';
+
+  var body;
+  if (ids.length) body = '<div class="quiz-grid">'+cardsHtml+'</div>';
+  else if (cloud && loadingQuizzes) body = '<div class="empty-state"><h3>Carregando quizzes…</h3><p>Buscando os quizzes na nuvem.</p></div>';
+  else if (cloud && loadFailed) body = '<div class="empty-state"><h3>Sem conexão</h3><p>Não foi possível carregar os quizzes. Verifique a internet e tente de novo.</p><div class="btn-row" style="justify-content:center;margin-top:14px;"><button class="btn btn-primary" onclick="App.reload()">🔁 Tentar novamente</button></div></div>';
+  else if (isAdmin) body = '<div class="empty-state"><h3>Nenhum quiz por aqui ainda</h3><p>Crie o primeiro quiz manualmente ou importe um arquivo CSV com suas perguntas.</p></div>';
+  else body = '<div class="empty-state"><h3>Nenhum quiz disponível ainda</h3><p>Assim que o professor publicar um quiz, ele aparece aqui.</p></div>';
+
+  viewEl.innerHTML =
+    '<div class="hero">' +
+      '<span class="eyebrow-tag">🔬 Feira de Ciências</span>' +
+      '<h1 style="margin-top:10px;">Quizzes sobre IA & Meio Ambiente</h1>' +
+      '<p>'+heroP+'</p>' +
+      heroBtns +
+    '</div>' +
+    '<div class="section-head"><h2>'+(isAdmin ? 'Seus quizzes' : 'Quizzes')+'</h2></div>' +
+    body;
+}
+
+/* ---------- editor ---------- */
+function blankQuestion(defaults){
+  return { id: uid(), text: '', type: 'texto', image: '', options: ['','','',''], optionImages: ['','','',''], correctIndex: 0, points: defaults.points, timeLimit: defaults.timeLimit };
+}
+
+function newQuiz(){
+  editDraft = {
+    id: null,
+    title: '',
+    theme: '',
+    description: '',
+    defaults: { points: 100, timeLimit: 20 },
+    questions: [blankQuestion({points:100,timeLimit:20})]
+  };
+  view = { name: 'editor' };
+  render();
+}
+function editQuiz(id){
+  var q = state.quizzes[id];
+  if (!q) return;
+  editDraft = {
+    id: id,
+    title: q.title,
+    theme: q.theme,
+    description: q.description || '',
+    defaults: { points: 100, timeLimit: 20 },
+    questions: JSON.parse(JSON.stringify(q.questions)).map(normQ)
+  };
+  view = { name: 'editor' };
+  render();
+}
+
+function renderEditor(){
+  var d = editDraft;
+  var qhtml = d.questions.map(function(q, i){
+    normQ(q);
+    var letters = ['A','B','C','D'];
+    var hasStmt = typeHasStmtImg(q.type);
+    var hasOpt = typeHasOptImg(q.type);
+    var typeOptions = Object.keys(QTYPES).map(function(k){
+      return '<option value="'+k+'"'+(q.type===k?' selected':'')+'>'+QTYPES[k]+'</option>';
+    }).join('');
+    var altsHtml = [0,1,2,3].map(function(k){
+      return (
+      '<div class="alt-row'+(hasOpt?' with-img':'')+'">' +
+        '<input type="radio" name="correct-'+q.id+'" '+(q.correctIndex===k?'checked':'')+' onchange="App.setCorrect(\''+q.id+'\','+k+')" aria-label="Marcar alternativa '+letters[k]+' como correta">' +
+        '<span class="alt-letter">'+letters[k]+'</span>' +
+        '<input type="text" placeholder="'+(hasOpt ? 'Legenda '+letters[k]+' (opcional)' : 'Alternativa '+letters[k]+(k>=2?' (opcional)':''))+'" value="'+esc(q.options[k])+'" oninput="App.setOption(\''+q.id+'\','+k+',this.value)">' +
+        (hasOpt ?
+          '<div class="alt-img-line">' +
+            '<input type="text" class="alt-url" placeholder="Link da imagem (https://...)" value="'+esc(q.optionImages[k])+'" oninput="App.setOptImage(\''+q.id+'\','+k+',this.value)" onchange="App.checkImg(\''+q.id+'\','+k+',this.value)">' +
+            '<span class="thumb-status" id="chk-'+q.id+'-'+k+'"></span>' +
+          '</div>' : '') +
+      '</div>');
+    }).join('');
+    return (
+    '<div class="qedit-row">' +
+      '<span class="qedit-index">Pergunta '+(i+1)+'</span>' +
+      '<div class="type-row"><label>Tipo de questão</label>' +
+        '<select class="field" onchange="App.setType(\''+q.id+'\',this.value)">'+typeOptions+'</select></div>' +
+      '<label>Enunciado'+(hasStmt?' (texto opcional se houver imagem)':'')+'</label>' +
+      '<textarea class="field" rows="2" placeholder="Digite a pergunta..." oninput="App.setQText(\''+q.id+'\',this.value)">'+esc(q.text)+'</textarea>' +
+      (hasStmt ?
+        '<div style="margin-top:12px;"><label>Imagem do enunciado (link direto)</label>' +
+          '<div class="img-url-line">' +
+            '<input class="field" type="text" placeholder="https://exemplo.com/imagem.jpg" value="'+esc(q.image)+'" oninput="App.setImage(\''+q.id+'\',this.value)" onchange="App.checkImg(\''+q.id+'\',\'s\',this.value)">' +
+            '<span class="thumb-status" id="chk-'+q.id+'-s"></span>' +
+          '</div></div>' : '') +
+      '<div class="qedit-alts">'+altsHtml+'</div>' +
+      '<div class="row-tools">' +
+        '<div class="mini-fields">' +
+          '<div class="mini-field">🏅 <input type="number" min="10" step="10" value="'+q.points+'" onchange="App.setPoints(\''+q.id+'\',this.value)"> pts</div>' +
+          '<div class="mini-field">⏱ <input type="number" min="5" step="5" value="'+q.timeLimit+'" onchange="App.setTime(\''+q.id+'\',this.value)"> s</div>' +
+        '</div>' +
+        '<button class="btn btn-danger btn-sm" onclick="App.removeQuestion(\''+q.id+'\')">Remover</button>' +
+      '</div>' +
+    '</div>');
+  }).join('');
+
+  viewEl.innerHTML =
+    '<button class="breadcrumb-back" onclick="App.goDashboard()">← Voltar</button>' +
+    '<div class="panel">' +
+      '<h2 style="margin-bottom:16px;">'+(d.id?'Editar quiz':'Novo quiz')+'</h2>' +
+      '<div class="grid-2">' +
+        '<div><label>Título do quiz</label><input class="field" id="ed-title" value="'+esc(d.title)+'" placeholder="Ex: Reciclagem e IA"></div>' +
+        '<div><label>Tema / assunto</label><input class="field" id="ed-theme" value="'+esc(d.theme)+'" placeholder="Ex: Sustentabilidade"></div>' +
+      '</div>' +
+      '<div style="margin-top:12px;"><label>Descrição (opcional)</label><textarea class="field" id="ed-desc" rows="2" placeholder="Um resumo curto sobre o quiz">'+esc(d.description)+'</textarea></div>' +
+    '</div>' +
+    '<div class="panel">' +
+      '<div class="section-head">' +
+        '<h2>Perguntas ('+d.questions.length+')</h2>' +
+        '<div class="btn-row">' +
+          '<button class="btn btn-ghost btn-sm" onclick="App.downloadTemplate()">📄 Baixar modelo CSV</button>' +
+          '<button class="btn btn-soft btn-sm" onclick="App.triggerImport()">📥 Importar CSV</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="csv-hint" style="margin-bottom:16px;">🖼️ <strong>Imagens:</strong> escolha o tipo da questão e cole o <strong>link direto</strong> da imagem (que abre só a imagem, geralmente terminando em .jpg, .png ou .webp e começando com <code>https://</code>). O sistema testa o link ao lado do campo e, antes de cada partida, carrega todas as imagens para evitar travamentos.</div>' +
+      '<input type="file" id="csv-file-input" accept=".csv,text/csv" style="display:none" onchange="App.handleImportFile(event)">' +
+      (d.questions.length ? qhtml : '<div class="empty-state"><h3>Nenhuma pergunta ainda</h3><p>Adicione manualmente ou importe um CSV.</p></div>') +
+      '<button class="btn btn-growth" onclick="App.addQuestion()">+ Adicionar pergunta</button>' +
+    '</div>' +
+    '<div class="btn-row" style="margin-top:18px;">' +
+      '<button class="btn btn-primary" onclick="App.saveQuiz()">💾 Salvar quiz</button>' +
+      (d.id ? '<button class="btn btn-ghost" onclick="App.exportQuiz(\''+d.id+'\')">⬇️ Exportar CSV</button>' : '') +
+      '<button class="btn btn-ghost" onclick="App.goDashboard()">Cancelar</button>' +
+    '</div>';
+
+  document.getElementById('ed-title').oninput = function(e){ editDraft.title = e.target.value; };
+  document.getElementById('ed-theme').oninput = function(e){ editDraft.theme = e.target.value; };
+  document.getElementById('ed-desc').oninput = function(e){ editDraft.description = e.target.value; };
+
+  d.questions.forEach(function(q){
+    if (typeHasStmtImg(q.type) && q.image) App.checkImg(q.id, 's', q.image);
+    if (typeHasOptImg(q.type)) q.optionImages.forEach(function(u, k){ if (u) App.checkImg(q.id, k, u); });
+  });
+}
+
+function findQ(id){ return editDraft.questions.find(function(q){ return q.id===id; }); }
+
+/* ---------- register (player name) ---------- */
+function renderRegister(){
+  var q = state.quizzes[view.quizId];
+  if (!q){ goDashboard(); return; }
+  viewEl.innerHTML =
+    '<button class="breadcrumb-back" onclick="App.goDashboard()">← Voltar</button>' +
+    '<div class="stage-center">' +
+      '<div class="register-card">' +
+        '<div class="icon-big">🎮</div>' +
+        '<h2>'+esc(q.title)+'</h2>' +
+        '<p>'+esc(q.theme||'')+' · '+q.questions.length+' pergunta'+(q.questions.length===1?'':'s')+'</p>' +
+        '<input class="field" id="player-name" maxlength="40" placeholder="Qual é o seu nome?" autofocus>' +
+        '<button class="btn btn-primary btn-block" onclick="App.beginPlay()">Começar 🚀</button>' +
+      '</div>' +
+    '</div>';
+  var input = document.getElementById('player-name');
+  input.focus();
+  input.addEventListener('keydown', function(e){ if (e.key==='Enter') beginPlay(); });
+}
+
+/* ---------- atalhos internos ---------- */
+function goDashboard(){ App.goDashboard(); }
+function beginPlay(){ App.beginPlay(); }
+
+/* ---------- preload de imagens ---------- */
+var preload = null;
+
+function collectQuizImages(quiz){
+  var set = {};
+  quiz.questions.forEach(function(q){
+    normQ(q);
+    if (typeHasStmtImg(q.type) && q.image) set[q.image] = true;
+    if (typeHasOptImg(q.type)) q.optionImages.forEach(function(u){ if (u) set[u] = true; });
+  });
+  return Object.keys(set);
+}
+
+function startPreload(quizId, playerName){
+  var quiz = state.quizzes[quizId];
+  var urls = collectQuizImages(quiz);
+  if (!urls.length){ startPlaySession(quizId, playerName); return; }
+  preload = { quizId: quizId, playerName: playerName, urls: urls, done: 0, failures: {} };
+  view = { name: 'preload' };
+  render();
+  runPreload(urls);
+}
+
+function renderPreload(){
+  var total = preload.urls.length;
+  viewEl.innerHTML =
+    '<div class="stage-center"><div class="register-card">' +
+      '<div class="icon-big">🖼️</div>' +
+      '<h2>Preparando o quiz…</h2>' +
+      '<p id="pre-msg">Carregando imagens 0/'+total+'</p>' +
+      '<div class="pre-bar"><div class="pre-fill" id="pre-fill"></div></div>' +
+    '</div></div>';
+}
+
+function updatePreloadBar(done, total){
+  var m = document.getElementById('pre-msg');
+  var f = document.getElementById('pre-fill');
+  if (m) m.textContent = 'Carregando imagens '+done+'/'+total;
+  if (f) f.style.width = (total ? Math.round(done/total*100) : 100) + '%';
+}
+
+function runPreload(urls){
+  var p = preload;
+  var total = p.urls.length;
+  p.done = total - urls.length;
+  updatePreloadBar(p.done, total);
+  var jobs = urls.map(function(u){
+    return loadImage(u).then(function(res){
+      if (preload !== p || view.name !== 'preload') return;
+      if (res.ok){ delete p.failures[u]; delete failedUrls[u]; }
+      else { p.failures[u] = res.reason; failedUrls[u] = true; }
+      p.done += 1;
+      updatePreloadBar(p.done, total);
+    });
+  });
+  Promise.all(jobs).then(function(){
+    if (preload !== p || view.name !== 'preload') return;
+    if (!Object.keys(p.failures).length){
+      setTimeout(function(){
+        if (preload === p && view.name === 'preload'){
+          preload = null;
+          startPlaySession(p.quizId, p.playerName);
+        }
+      }, 350);
+    } else {
+      renderPreloadReport();
+    }
+  });
+}
+
+function renderPreloadReport(){
+  var p = preload;
+  var keys = Object.keys(p.failures);
+  var items = keys.map(function(u){
+    var shown = u.length > 70 ? u.slice(0, 67) + '…' : u;
+    return '<li><code>'+esc(shown)+'</code><br>'+esc(p.failures[u])+'</li>';
+  }).join('');
+  viewEl.innerHTML =
+    '<div class="stage-center"><div class="register-card" style="max-width:560px;">' +
+      '<div class="icon-big">⚠️</div>' +
+      '<h2>Algumas imagens não carregaram</h2>' +
+      '<p>'+(p.urls.length - keys.length)+' de '+p.urls.length+' imagens carregaram. Confira sua conexão ou corrija os links no editor. Se jogar mesmo assim, essas imagens aparecerão como "Imagem indisponível".</p>' +
+      '<ul class="fail-list">'+items+'</ul>' +
+      '<div class="btn-row" style="justify-content:center;">' +
+        '<button class="btn btn-primary" onclick="App.retryPreload()">🔁 Tentar novamente</button>' +
+        '<button class="btn btn-growth" onclick="App.playAnyway()">▶ Jogar mesmo assim</button>' +
+        (isAdmin ? '<button class="btn btn-soft" onclick="App.editFromPreload()">✏️ Corrigir no editor</button>' : '') +
+        '<button class="btn btn-ghost" onclick="App.goDashboard()">Voltar</button>' +
+      '</div>' +
+    '</div></div>';
+}
+
+/* ---------- play ---------- */
+function startPlaySession(quizId, playerName){
+  var quiz = state.quizzes[quizId];
+  var order = shuffle(quiz.questions.map(normQ));
+  playSession = {
+    quizId: quizId,
+    playerName: playerName,
+    order: order,
+    idx: 0,
+    score: 0,
+    streak: 0,
+    correctCount: 0,
+    wrongCount: 0,
+    records: [],
+    currentOptions: null,
+    answered: false,
+    timeLimit: 0,
+    timeLeftMs: 0,
+    timerHandle: null,
+    questionStart: 0
+  };
+  view = { name: 'play' };
+  render();
+}
+
+function loadCurrentQuestion(){
+  var q = playSession.order[playSession.idx];
+  var hasOpt = typeHasOptImg(q.type);
+  var opts = q.options.map(function(text, i){
+    return { text: (text || '').trim(), image: hasOpt ? (q.optionImages[i] || '') : '', isCorrect: i === q.correctIndex };
+  }).filter(function(o){ return o.text || o.image; });
+  playSession.currentOptions = shuffle(opts);
+  playSession.answered = false;
+  playSession.timeLimit = q.timeLimit;
+  playSession.timeLeftMs = q.timeLimit*1000;
+  playSession.questionStart = Date.now();
+}
+
+function renderPlay(){
+  if (playSession.currentOptions === null || playSession._renderedIdx !== playSession.idx){
+    loadCurrentQuestion();
+    playSession._renderedIdx = playSession.idx;
+  }
+  var q = playSession.order[playSession.idx];
+  var total = playSession.order.length;
+  var dots = playSession.order.map(function(_, i){
+    var cls = i < playSession.idx ? 'done' : (i === playSession.idx ? 'current' : '');
+    return '<span class="dot '+cls+'"></span>';
+  }).join('');
+
+  var shapes = ['▲','●','■','◆'];
+  var optsHtml = playSession.currentOptions.map(function(o, i){
+    var body = o.image
+      ? '<span class="opt-img">'+imgHtml(o.image)+'</span>' + (o.text ? '<span class="opt-cap">'+esc(o.text)+'</span>' : '')
+      : '<span>'+esc(o.text)+'</span>';
+    return '<button class="opt-btn opt-'+i+(o.image?' has-img':'')+'" data-idx="'+i+'" onclick="App.answerQuestion('+i+', event)">' +
+      '<span class="opt-shape">'+shapes[i]+'</span><span class="opt-body">'+body+'</span></button>';
+  }).join('');
+
+  var qImg = (typeHasStmtImg(q.type) && q.image) ? '<div class="q-image">'+imgHtml(q.image)+'</div>' : '';
+
+  viewEl.innerHTML =
+    '<div class="play-topline">' +
+      '<div class="progress-dots">'+dots+'</div>' +
+      '<div style="display:flex;gap:12px;align-items:center;">' +
+        '<div class="score-pill">🏅 '+playSession.score+' pts</div>' +
+        '<div class="timer-wrap"><div class="timer-ring" id="timer-ring"><span id="timer-num">'+q.timeLimit+'</span></div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div id="feedback-slot"></div>' +
+    '<div class="question-card">' +
+      '<div class="qnum">Pergunta '+(playSession.idx+1)+' de '+total+'</div>' +
+      (q.text ? '<h2>'+esc(q.text)+'</h2>' : '') +
+      qImg +
+    '</div>' +
+    '<div class="options-grid" id="options-grid">'+optsHtml+'</div>';
+
+  startTimer();
+}
+
+function startTimer(){
+  stopTimer();
+  var ring = document.getElementById('timer-ring');
+  var num = document.getElementById('timer-num');
+  var lastTickSec = Math.ceil(playSession.timeLeftMs/1000);
+  var tickFn = function(){
+    playSession.timeLeftMs -= 100;
+    if (playSession.timeLeftMs < 0) playSession.timeLeftMs = 0;
+    var pct = (playSession.timeLeftMs / (playSession.timeLimit*1000)) * 100;
+    var secs = Math.ceil(playSession.timeLeftMs/1000);
+    if (ring){
+      ring.style.setProperty('--pct', pct.toFixed(1));
+      if (num) num.textContent = secs;
+      if (pct <= 25) ring.classList.add('urgent'); else ring.classList.remove('urgent');
+    }
+    if (secs !== lastTickSec && secs <= 3 && secs > 0){ SFX.tick(); lastTickSec = secs; }
+    if (playSession.timeLeftMs <= 0){
+      stopTimer();
+      if (!playSession.answered) handleTimeout();
+      return;
+    }
+    playSession.timerHandle = setTimeout(tickFn, 100);
+  };
+  playSession.timerHandle = setTimeout(tickFn, 100);
+}
+function stopTimer(){
+  if (playSession && playSession.timerHandle){ clearTimeout(playSession.timerHandle); playSession.timerHandle = null; }
+}
+
+function lockOptions(chosenIdx){
+  var buttons = document.querySelectorAll('#options-grid .opt-btn');
+  buttons.forEach(function(btn, i){
+    btn.disabled = true;
+    var isCorrect = playSession.currentOptions[i].isCorrect;
+    if (isCorrect) btn.classList.add('correct-reveal');
+    else if (i === chosenIdx) btn.classList.add('wrong-reveal');
+    else btn.classList.add('faded');
+  });
+}
+
+function baseRecord(q, correctOpt){
+  return {
+    qid: q.id,
+    text: q.text,
+    image: typeHasStmtImg(q.type) ? q.image : '',
+    correctText: correctOpt.text,
+    correctImage: correctOpt.image,
+    timeLimit: q.timeLimit,
+    basePoints: q.points
+  };
+}
+
+function answerQuestion(idx, ev){
+  if (playSession.answered) return;
+  playSession.answered = true;
+  stopTimer();
+  var chosen = playSession.currentOptions[idx];
+  var q = playSession.order[playSession.idx];
+  var correctOpt = playSession.currentOptions.filter(function(o){ return o.isCorrect; })[0];
+  var timeTakenSec = clamp((Date.now() - playSession.questionStart)/1000, 0, playSession.timeLimit);
+  var rec = baseRecord(q, correctOpt);
+  rec.chosenText = chosen.text;
+  rec.chosenImage = chosen.image;
+  rec.timeTakenSec = timeTakenSec;
+  rec.timedOut = false;
+  rec.correct = chosen.isCorrect;
+  rec.speedFactor = null;
+  rec.speedPts = 0;
+  rec.streakBonus = 0;
+  rec.points = 0;
+  if (chosen.isCorrect){
+    var sc = computeQuestionScore(q.points, q.timeLimit, timeTakenSec, playSession.streak);
+    rec.speedFactor = sc.speedFactor;
+    rec.speedPts = sc.speedPts;
+    rec.streakBonus = sc.streakBonus;
+    rec.points = sc.total;
+    playSession.streak += 1;
+    playSession.correctCount += 1;
+    playSession.score += sc.total;
+    SFX.correct();
+    var el = ev && (ev.currentTarget || ev.target);
+    var rect = el && el.getBoundingClientRect ? el.getBoundingClientRect() : { left: window.innerWidth/2, top: window.innerHeight/2, width: 0 };
+    sparkleAt(rect.left + (rect.width||0)/2, rect.top, '✨');
+  } else {
+    playSession.streak = 0;
+    playSession.wrongCount += 1;
+    SFX.wrong();
+  }
+  playSession.records.push(rec);
+  lockOptions(idx);
+  showFeedback(chosen.isCorrect, rec.points, false);
+  scheduleAdvance();
+}
+
+function handleTimeout(){
+  playSession.answered = true;
+  playSession.streak = 0;
+  playSession.wrongCount += 1;
+  var q = playSession.order[playSession.idx];
+  var correctOpt = playSession.currentOptions.filter(function(o){ return o.isCorrect; })[0];
+  var rec = baseRecord(q, correctOpt);
+  rec.chosenText = '';
+  rec.chosenImage = '';
+  rec.timeTakenSec = playSession.timeLimit;
+  rec.timedOut = true;
+  rec.correct = false;
+  rec.speedFactor = null;
+  rec.speedPts = 0;
+  rec.streakBonus = 0;
+  rec.points = 0;
+  playSession.records.push(rec);
+  lockOptions(-1);
+  showFeedback(false, 0, true);
+  scheduleAdvance();
+}
+
+function showFeedback(correct, pts, timedOut){
+  var slot = document.getElementById('feedback-slot');
+  if (!slot) return;
+  var cls = timedOut ? 'timeout' : (correct ? 'ok' : 'bad');
+  var msg = timedOut ? '⏰ Tempo esgotado!' : (correct ? '✅ Certa resposta! +'+pts+' pts' : '❌ Não foi dessa vez');
+  slot.innerHTML = '<div class="feedback-banner '+cls+'">'+msg+'</div>';
+}
+
+function scheduleAdvance(){
+  setTimeout(function(){
+    if (!playSession) return;
+    if (playSession.idx < playSession.order.length - 1){
+      playSession.idx += 1;
+      render();
+    } else {
+      finishPlay();
+    }
+  }, 1600);
+}
+
+function finishPlay(){
+  var ps = playSession;
+  var quizId = ps.quizId;
+  var totalTime = ps.records.reduce(function(s,r){ return s+r.timeTakenSec; }, 0);
+  var result = {
+    id: newId(),
+    playerName: ps.playerName,
+    score: ps.score,
+    correctCount: ps.correctCount,
+    wrongCount: ps.wrongCount,
+    totalQuestions: ps.order.length,
+    avgTimeSec: totalTime / ps.order.length,
+    timestamp: Date.now(),
+    details: ps.records
+  };
+
+  if (!cloud){
+    if (!state.results[quizId]) state.results[quizId] = [];
+    state.results[quizId].push(result);
+    persist();
+    var sorted = state.results[quizId].slice().sort(function(a,b){ return b.score - a.score || a.avgTimeSec - b.avgTimeSec; });
+    ps.place = sorted.findIndex(function(r){ return r.id === result.id; }) + 1;
+    ps.saveStatus = 'local';
+    view = { name: 'end' };
+    render();
+    if (ps.place === 1 && result.score > 0){ burstConfetti(140); SFX.tada(); }
+    return;
+  }
+
+  ps.place = undefined;
+  ps.saveStatus = undefined;
+  view = { name: 'end' };
+  render();
+  Data.saveResult(quizId, result).then(function(st){
+    ps.saveStatus = st;
+    if (st !== 'ok'){ ps.place = null; updateEndInfo(ps); return; }
+    return Data.placeOf(quizId, result).then(function(p){
+      ps.place = p;
+      updateEndInfo(ps);
+      if (p === 1 && result.score > 0 && playSession === ps && view.name === 'end'){ burstConfetti(140); SFX.tada(); }
+      Data.refreshQuizzes();
+    });
+  });
+}
+
+function placeText(ps){
+  if (ps.place === undefined) return '…';
+  return ps.place ? '#' + ps.place : '—';
+}
+function syncMsg(ps){
+  var s = ps.saveStatus;
+  if (s === 'local') return '💾 Resultado salvo neste aparelho.';
+  if (s === undefined) return '⏳ Enviando seu resultado ao ranking…';
+  if (s === 'ok') return '✅ Resultado enviado ao ranking.';
+  if (s === 'queued') return '🟠 Sem conexão: seu resultado ficou guardado neste aparelho e será enviado sozinho quando a internet voltar.';
+  return '❌ Não foi possível registrar no ranking: ' + esc(String(s).replace(/^error:/, ''));
+}
+function updateEndInfo(ps){
+  if (view.name !== 'end' || playSession !== ps) return;
+  var p = document.getElementById('end-place');
+  if (p) p.textContent = placeText(ps);
+  var m = document.getElementById('end-sync');
+  if (m) m.innerHTML = syncMsg(ps);
+}
+
+/* ---------- revisão das questões ---------- */
+function answerValHtml(text, image){
+  if (!text && !image) return '<span class="rv-val"><span>—</span></span>';
+  return '<span class="rv-val">' + (image ? '<span>'+imgHtml(image)+'</span>' : '') + (text ? '<span>'+esc(text)+'</span>' : '') + '</span>';
+}
+
+function breakdownHtml(records){
+  var speed = 0, streak = 0, right = 0;
+  records.forEach(function(r){
+    if (r.correct){ right += 1; speed += r.speedPts; streak += r.streakBonus; }
+  });
+  return '<div class="breakdown">' +
+    '<span>✅ '+right+' acerto'+(right===1?'':'s')+' · ❌ '+(records.length-right)+' erro'+((records.length-right)===1?'':'s')+'</span>' +
+    '<span>⚡ '+speed+' pts (peso × velocidade)</span>' +
+    '<span>🔥 '+streak+' pts de sequência</span>' +
+  '</div>';
+}
+
+function reviewHtml(records){
+  return '<div class="review-list">' + records.map(function(r, i){
+    var cls = r.timedOut ? 'timeout' : (r.correct ? 'ok' : 'bad');
+    var icon = r.timedOut ? '⏰' : (r.correct ? '✅' : '❌');
+    var calc;
+    if (r.correct){
+      calc = 'Peso '+r.basePoints+' × velocidade '+Math.round(r.speedFactor*100)+'% = '+r.speedPts +
+             (r.streakBonus ? ' + sequência '+r.streakBonus : '') + ' = <strong>'+r.points+' pts</strong>';
+    } else {
+      calc = 'A questão valia '+r.basePoints+' pts · <strong>0 pts</strong>';
+    }
+    var timeTxt = r.timedOut
+      ? 'Tempo esgotado ('+r.timeLimit+' s)'
+      : 'Respondeu em '+fmtSec(r.timeTakenSec)+' de '+r.timeLimit+' s';
+    var yourAns = r.timedOut ? '<span class="rv-val"><span>Sem resposta</span></span>' : answerValHtml(r.chosenText, r.chosenImage);
+    return (
+    '<div class="rv-item '+cls+'">' +
+      '<div class="rv-head"><span class="rv-icon">'+icon+'</span><span>'+(i+1)+'. '+esc(r.text || '(pergunta com imagem)')+'</span></div>' +
+      (r.image ? '<div class="rv-qimg">'+imgHtml(r.image)+'</div>' : '') +
+      (r.correct ? '' : '<div class="rv-ans"><b>Sua resposta:</b> '+yourAns+'</div>') +
+      '<div class="rv-ans"><b>'+(r.correct ? 'Resposta certa (a sua):' : 'Resposta correta:')+'</b> '+answerValHtml(r.correctText, r.correctImage)+'</div>' +
+      '<div class="rv-calc">'+calc+'</div>' +
+      '<div class="rv-meta">⏱ '+timeTxt+'</div>' +
+    '</div>');
+  }).join('') + '</div>';
+}
+
+function renderEnd(){
+  var ps = playSession;
+  var quiz = state.quizzes[ps.quizId] || { title: 'Quiz' };
+  var pct = ps.order.length ? Math.round((ps.correctCount/ps.order.length)*100) : 0;
+
+  viewEl.innerHTML =
+    '<div class="panel end-card">' +
+      '<div class="eyebrow-tag">🎉 '+esc(ps.playerName)+', você concluiu!</div>' +
+      '<div class="score-big">'+ps.score+'</div>' +
+      '<p>pontos em <strong>'+esc(quiz.title)+'</strong></p>' +
+      '<div class="end-stats">' +
+        '<div class="end-stat"><div class="n">'+ps.correctCount+'/'+ps.order.length+'</div><div class="l">ACERTOS</div></div>' +
+        '<div class="end-stat"><div class="n">'+pct+'%</div><div class="l">APROVEITAMENTO</div></div>' +
+        '<div class="end-stat"><div class="n" id="end-place">'+placeText(ps)+'</div><div class="l">NO RANKING</div></div>' +
+      '</div>' +
+      '<div style="display:flex;justify-content:center;">'+breakdownHtml(ps.records)+'</div>' +
+      '<div class="sync-note" id="end-sync">'+syncMsg(ps)+'</div>' +
+      '<div class="btn-row" style="justify-content:center;margin-top:26px;">' +
+        '<button class="btn btn-primary" onclick="App.showRanking(\''+ps.quizId+'\')">📊 Ver ranking</button>' +
+        '<button class="btn btn-growth" onclick="App.startRegister(\''+ps.quizId+'\')">🔁 Jogar novamente</button>' +
+        '<button class="btn btn-ghost" onclick="App.goDashboard()">🏠 Início</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="panel">' +
+      '<h2>Revisão das questões</h2>' +
+      '<p style="margin-top:6px;">Veja onde você acertou e errou e como cada pontuação foi calculada. Esses detalhes ficam salvos no histórico.</p>' +
+      reviewHtml(ps.records) +
+    '</div>';
+}
+
+/* ---------- ranking / history ---------- */
+function showRanking(quizId, tab, board){
+  var v = { name: 'ranking', quizId: quizId, tab: tab || 'ranking', board: !!board, loading: cloud, failed: false };
+  view = v;
+  render();
+  if (cloud){
+    Data.loadResults(quizId, v.tab).then(function(ok){
+      if (view !== v) return;
+      v.loading = false; v.failed = !ok;
+      render(true);
+    });
+  }
+}
+
+function hasDet(r){ return !!(r.hasDetails || (r.details && r.details.length)); }
+
+function renderBoard(quiz, byScore){
+  var medals = ['🥇','🥈','🥉'];
+  var top = byScore.slice(0, 10);
+  viewEl.innerHTML =
+    '<div class="board">' +
+      '<div class="board-head">' +
+        '<div><h1>🏆 '+esc(quiz.title)+'</h1>' + (cloud ? '<div class="board-live">● atualiza ao vivo</div>' : '') + '</div>' +
+        '<button class="btn btn-ghost btn-sm" onclick="App.exitBoard(\''+view.quizId+'\')">Sair do telão</button>' +
+      '</div>' +
+      (top.length
+        ? '<ol class="board-list">' + top.map(function(r, i){
+            return '<li class="board-row'+(i<3?' top':'')+'">' +
+              '<span class="board-pos">'+(medals[i] || (i+1))+'</span>' +
+              '<span class="board-name">'+esc(r.playerName)+'</span>' +
+              '<span class="board-meta">'+r.correctCount+'/'+r.totalQuestions+' acertos</span>' +
+              '<span class="board-score">'+r.score+'</span>' +
+            '</li>';
+          }).join('') + '</ol>'
+        : '<div class="empty-state"><h3>'+(view.loading ? 'Carregando ranking…' : 'Aguardando os primeiros participantes…')+'</h3></div>') +
+    '</div>';
+}
+
+function renderRanking(){
+  var quiz = state.quizzes[view.quizId];
+  if (!quiz){ goDashboard(); return; }
+  var results = visibleResults(view.quizId);
+  var byScore = results.slice().sort(function(a,b){ return b.score - a.score || a.avgTimeSec - b.avgTimeSec; });
+  if (view.board){ renderBoard(quiz, byScore); return; }
+  var rows = view.tab === 'ranking'
+    ? byScore
+    : results.slice().sort(function(a,b){ return b.timestamp - a.timestamp; });
+
+  var tbody = rows.map(function(r, i){
+    var posCls = i===0?'gold':(i===1?'silver':(i===2?'bronze':''));
+    var pos = view.tab==='ranking' ? '<span class="rank-pos '+posCls+'">'+(i+1)+'</span>' : '';
+    var det = hasDet(r)
+      ? '<button class="btn btn-soft btn-sm" onclick="App.showDetails(\''+view.quizId+'\',\''+r.id+'\')">🔍 Detalhes</button>'
+      : '<span style="color:var(--c-ink-soft);font-size:0.8rem;">—</span>';
+    return '<tr>' +
+      (view.tab==='ranking' ? '<td>'+pos+'</td>' : '') +
+      '<td><strong>'+esc(r.playerName)+'</strong>'+(r.pending ? '<span class="pending-tag">⏳ a enviar</span>' : '')+'</td>' +
+      '<td>'+r.score+' pts</td>' +
+      '<td>'+r.correctCount+'/'+r.totalQuestions+'</td>' +
+      '<td>'+fmtSec(r.avgTimeSec)+'</td>' +
+      '<td>'+fmtDate(r.timestamp)+'</td>' +
+      '<td>'+det+'</td>' +
+    '</tr>';
+  }).join('');
+
+  var emptyHtml;
+  if (view.loading) emptyHtml = '<div class="empty-state"><h3>Carregando ranking…</h3></div>';
+  else if (view.failed) emptyHtml = '<div class="empty-state"><h3>Sem conexão</h3><p>Não foi possível carregar o ranking agora.</p><div class="btn-row" style="justify-content:center;margin-top:14px;"><button class="btn btn-primary" onclick="App.showRanking(\''+view.quizId+'\',\''+view.tab+'\')">🔁 Tentar novamente</button></div></div>';
+  else emptyHtml = '<div class="empty-state"><h3>Ainda sem participações</h3><p>Assim que alguém jogar este quiz, os resultados aparecem aqui.</p></div>';
+
+  viewEl.innerHTML =
+    '<button class="breadcrumb-back" onclick="App.goDashboard()">← Voltar</button>' +
+    '<div class="section-head"><h2>'+esc(quiz.title)+'</h2>' +
+      '<div class="btn-row">' +
+        '<button class="btn btn-ghost btn-sm" onclick="App.showBoard(\''+view.quizId+'\')">📺 Modo telão</button>' +
+        '<button class="btn btn-primary btn-sm" onclick="App.startRegister(\''+view.quizId+'\')">▶ Jogar</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="tabs">' +
+      '<button class="tab-btn '+(view.tab==='ranking'?'active':'')+'" onclick="App.showRanking(\''+view.quizId+'\',\'ranking\')">🏆 Ranking</button>' +
+      '<button class="tab-btn '+(view.tab==='history'?'active':'')+'" onclick="App.showRanking(\''+view.quizId+'\',\'history\')">🕐 Histórico</button>' +
+    '</div>' +
+    '<div class="panel">' +
+      ((view.failed && rows.length) ? '<div class="note-bar">🟠 Sem conexão — mostrando os dados já carregados.</div>' : '') +
+      (rows.length ?
+        '<div class="table-scroll"><table class="rank-table"><thead><tr>' +
+          (view.tab==='ranking'?'<th></th>':'') +
+          '<th>Participante</th><th>Pontos</th><th>Acertos</th><th>Tempo médio</th><th>Data</th><th>Revisão</th>' +
+        '</tr></thead><tbody>'+tbody+'</tbody></table></div>' : emptyHtml) +
+      ((rows.length && isAdmin) ? '<div class="btn-row" style="margin-top:16px;">' +
+        '<button class="btn btn-soft btn-sm" onclick="App.exportRanking(\''+view.quizId+'\')">⬇️ Exportar ranking (CSV)</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="App.clearHistory(\''+view.quizId+'\')">🗑️ Limpar histórico deste quiz</button>' +
+      '</div>' : '') +
+    '</div>';
+}
+
+function resultsToCSV(rows){
+  var lines = ['posicao,nome,pontos,acertos,erros,total_questoes,tempo_medio_s,data'];
+  rows.forEach(function(r, i){
+    lines.push([
+      i+1, csvEscape(r.playerName), r.score, r.correctCount, r.wrongCount, r.totalQuestions,
+      (Math.round(r.avgTimeSec*10)/10), csvEscape(fmtDate(r.timestamp))
+    ].join(','));
+  });
+  return '﻿' + lines.join('\r\n');
+}
+
+/* ================= App actions (exposed) ================= */
+var App = {};
+
+App.goDashboard = function(){
+  playSession = null;
+  var v = { name: 'dashboard' };
+  view = v;
+  render();
+  if (cloud){
+    var before = quizzesSig();
+    Data.refreshQuizzes().then(function(ok){ if (ok && view === v && quizzesSig() !== before) render(true); });
+  }
+};
+App.reload = function(){
+  loadingQuizzes = true; loadFailed = false;
+  if (view.name === 'dashboard') render(true);
+  Data.refreshQuizzes().then(function(ok){
+    loadingQuizzes = false; loadFailed = !ok && !state.order.length;
+    if (view.name === 'dashboard') render(true);
+  });
+};
+App.copyLink = function(id){
+  var url = location.origin + location.pathname + '#jogar=' + id;
+  var done = function(){ showToast('Link copiado! Quem abrir já cai na tela de entrada do quiz.'); };
+  var fallback = function(){
+    var box = openModal('<h3>Link do quiz</h3><p class="modal-msg">Copie o endereço abaixo e compartilhe (ou gere um QR Code com ele).</p><textarea class="field" readonly style="min-height:90px;font-size:0.82rem;">'+esc(url)+'</textarea><div class="btn-row" style="margin-top:14px;"><button class="btn btn-primary" id="lk-ok">Fechar</button></div>');
+    box.querySelector('#lk-ok').onclick = closeModal;
+    box.querySelector('textarea').addEventListener('click', function(e){ e.target.select(); });
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done, fallback); }
+    else fallback();
+  } catch(e){ fallback(); }
+};
+App.showBoard = function(quizId){
+  showRanking(quizId, 'ranking', true);
+  try { if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen(); } catch(e){}
+};
+App.exitBoard = function(quizId){
+  try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); } catch(e){}
+  showRanking(quizId, 'ranking', false);
+};
+App.exportRanking = function(quizId){
+  var quiz = state.quizzes[quizId];
+  var rows = visibleResults(quizId).sort(function(a,b){ return b.score - a.score || a.avgTimeSec - b.avgTimeSec; });
+  var name = ((quiz && quiz.title) || 'quiz').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') || 'quiz';
+  offerDownload('ranking-' + name + '.csv', resultsToCSV(rows));
+};
+App.newQuiz = newQuiz;
+App.editQuiz = editQuiz;
+
+App.addQuestion = function(){
+  editDraft.questions.push(blankQuestion(editDraft.defaults));
+  renderEditor();
+};
+App.removeQuestion = function(id){
+  if (editDraft.questions.length <= 1){ showToast('O quiz precisa ter ao menos uma pergunta.'); return; }
+  editDraft.questions = editDraft.questions.filter(function(q){ return q.id !== id; });
+  renderEditor();
+};
+App.setQText = function(id, val){ findQ(id).text = val; };
+App.setOption = function(id, k, val){ findQ(id).options[k] = val; };
+App.setCorrect = function(id, k){ findQ(id).correctIndex = k; };
+App.setPoints = function(id, val){ var v = parseInt(val,10); findQ(id).points = isFinite(v)&&v>0?v:100; };
+App.setTime = function(id, val){ var v = parseInt(val,10); findQ(id).timeLimit = isFinite(v)&&v>=5?v:20; };
+
+var savingQuiz = false;
+App.saveQuiz = function(){
+  var d = editDraft;
+  if (savingQuiz) return;
+  var title = (d.title||'').trim();
+  if (!title){ showToast('Dê um título ao quiz antes de salvar.'); return; }
+  if (!d.questions.length){ showToast('Adicione ao menos uma pergunta.'); return; }
+  var cleaned = [];
+  for (var i=0;i<d.questions.length;i++){
+    var q = normQ(d.questions[i]);
+    var n = i+1;
+    var hasStmt = typeHasStmtImg(q.type);
+    var hasOpt = typeHasOptImg(q.type);
+    var txt = q.text.trim();
+    var simg = (q.image || '').trim();
+    if (hasStmt){
+      if (!simg){ showToast('Pergunta '+n+': informe o link da imagem do enunciado.'); return; }
+      if (!isValidImgUrl(simg)){ showToast('Pergunta '+n+': o link da imagem do enunciado é inválido (use http:// ou https://).'); return; }
+    }
+    if (!txt && !hasStmt){ showToast('A pergunta '+n+' está sem enunciado.'); return; }
+    var oimgs = q.optionImages.map(function(u){ return (u||'').trim(); });
+    var opts = q.options.map(function(o){ return (o||'').trim(); });
+    if (hasOpt){
+      for (var k=0;k<4;k++){
+        if (oimgs[k] && !isValidImgUrl(oimgs[k])){ showToast('Pergunta '+n+': o link da imagem da alternativa '+'ABCD'[k]+' é inválido.'); return; }
+      }
+    }
+    var filled = [0,1,2,3].map(function(k){ return !!(opts[k] || (hasOpt && oimgs[k])); });
+    if (filled.filter(Boolean).length < 2){ showToast('A pergunta '+n+' precisa de ao menos 2 alternativas.'); return; }
+    if (!filled[q.correctIndex]){ showToast('A pergunta '+n+': marque uma alternativa preenchida como correta.'); return; }
+    cleaned.push({
+      id: q.id, text: txt, type: q.type,
+      image: hasStmt ? simg : '',
+      options: opts,
+      optionImages: hasOpt ? oimgs : ['','','',''],
+      correctIndex: q.correctIndex, points: q.points, timeLimit: q.timeLimit
+    });
+  }
+  var id = d.id || newId();
+  var existing = state.quizzes[id];
+  var quiz = {
+    id: id,
+    title: title,
+    theme: (d.theme||'').trim(),
+    description: (d.description||'').trim(),
+    createdAt: existing ? existing.createdAt : Date.now(),
+    updatedAt: Date.now(),
+    questions: cleaned
+  };
+  savingQuiz = true;
+  showToast(cloud ? 'Salvando na nuvem…' : 'Salvando…');
+  Data.saveQuiz(quiz).then(function(res){
+    savingQuiz = false;
+    if (!res.ok){ showToast('Não foi possível salvar: ' + res.msg); return; }
+    showToast('Quiz salvo!');
+    App.goDashboard();
+  });
+};
+
+App.duplicateQuiz = function(id){
+  var q = state.quizzes[id];
+  if (!q) return;
+  var copy = JSON.parse(JSON.stringify(q));
+  copy.id = newId();
+  copy.title = q.title + ' (cópia)';
+  copy.createdAt = Date.now();
+  copy.updatedAt = Date.now();
+  copy.questions.forEach(function(qq){ qq.id = uid(); });
+  Data.saveQuiz(copy).then(function(res){
+    if (!res.ok){ showToast('Não foi possível duplicar: ' + res.msg); return; }
+    if (view.name === 'dashboard') render(true);
+    showToast('Quiz duplicado.');
+  });
+};
+
+App.deleteQuiz = function(id){
+  var q = state.quizzes[id];
+  if (!q) return;
+  confirmModal('Excluir quiz', 'Tem certeza que deseja excluir "'+q.title+'"? Isso também apaga o histórico de participação. Essa ação não pode ser desfeita.', 'Excluir', function(){
+    Data.deleteQuiz(id).then(function(res){
+      if (!res.ok){ showToast('Não foi possível excluir: ' + res.msg); return; }
+      if (view.name === 'dashboard') render(true);
+      showToast('Quiz excluído.');
+    });
+  }, true);
+};
+
+App.exportQuiz = function(id){
+  var q = state.quizzes[id];
+  if (!q) return;
+  var csv = questionsToCSV(q.questions);
+  var filename = (q.title||'quiz').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'') + '.csv';
+  offerDownload(filename || 'quiz.csv', csv);
+};
+
+App.downloadTemplate = function(){
+  offerDownload('modelo-quiz.csv', csvTemplateText());
+};
+
+App.openImportNew = function(){
+  var box = openModal(
+    '<h3>Importar quiz de um CSV</h3>' +
+    '<p class="modal-msg">Escolha um título e selecione o arquivo CSV com suas perguntas.</p>' +
+    '<label>Título do novo quiz</label><input class="field" id="import-title" placeholder="Ex: Quiz de Sustentabilidade">' +
+    '<div class="csv-hint" style="margin-top:12px;">Colunas esperadas: <code>pergunta, alternativa_a, alternativa_b, alternativa_c, alternativa_d, resposta_correta, pontos, tempo_segundos</code><br>Opcionais (imagens por link): <code>imagem_enunciado, imagem_a, imagem_b, imagem_c, imagem_d</code></div>' +
+    '<div class="btn-row" style="margin-top:16px;">' +
+      '<button class="btn btn-soft btn-sm" id="btn-dl-template">📄 Baixar modelo</button>' +
+      '<button class="btn btn-primary btn-sm" id="btn-pick-file">📁 Escolher arquivo</button>' +
+    '</div>' +
+    '<input type="file" id="import-new-file" accept=".csv,text/csv" style="display:none">'
+  );
+  box.querySelector('#btn-dl-template').onclick = App.downloadTemplate;
+  var fileInput = box.querySelector('#import-new-file');
+  box.querySelector('#btn-pick-file').onclick = function(){ fileInput.click(); };
+  fileInput.onchange = function(e){
+    var file = e.target.files[0];
+    if (!file) return;
+    var title = box.querySelector('#import-title').value.trim() || file.name.replace(/\.csv$/i,'');
+    var reader = new FileReader();
+    reader.onload = function(){
+      var parsed = csvRowsToQuestions(parseCSV(reader.result), {points:100, timeLimit:20});
+      closeModal();
+      if (!parsed.questions.length){
+        infoModal('Não foi possível importar', '<p>'+esc(parsed.errors[0]||'Nenhuma pergunta válida encontrada no arquivo.')+'</p>');
+        return;
+      }
+      var id = newId();
+      var quiz = {
+        id: id, title: title, theme: '', description: 'Importado de CSV',
+        createdAt: Date.now(), updatedAt: Date.now(), questions: parsed.questions
+      };
+      Data.saveQuiz(quiz).then(function(res){
+        if (!res.ok){ infoModal('Não foi possível salvar', '<p>'+esc(res.msg)+'</p>'); return; }
+        if (parsed.errors.length){
+          infoModal('Importado com avisos', '<p>'+parsed.questions.length+' pergunta(s) importada(s). Algumas linhas foram ignoradas:</p><ul class="error-list">'+parsed.errors.map(function(er){return '<li>'+esc(er)+'</li>';}).join('')+'</ul>');
+        } else {
+          showToast(parsed.questions.length+' pergunta(s) importada(s)!');
+        }
+        editQuiz(id);
+      });
+    };
+    reader.readAsText(file, 'UTF-8');
+  };
+};
+
+App.triggerImport = function(){
+  document.getElementById('csv-file-input').click();
+};
+App.handleImportFile = function(e){
+  var file = e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var parsed = csvRowsToQuestions(parseCSV(reader.result), editDraft.defaults);
+    if (!parsed.questions.length){
+      infoModal('Não foi possível importar', '<p>'+(parsed.errors[0]||'Nenhuma pergunta válida encontrada no arquivo.')+'</p>');
+      return;
+    }
+    var doImport = function(replace){
+      if (replace) editDraft.questions = parsed.questions;
+      else editDraft.questions = editDraft.questions.filter(function(q){ return q.text.trim()!==''; }).concat(parsed.questions);
+      if (!editDraft.questions.length) editDraft.questions = [blankQuestion(editDraft.defaults)];
+      renderEditor();
+      var msg = parsed.questions.length+' pergunta(s) importada(s).';
+      if (parsed.errors.length) infoModal('Importado com avisos', '<p>'+msg+'</p><ul class="error-list">'+parsed.errors.map(function(er){return '<li>'+esc(er)+'</li>';}).join('')+'</ul>');
+      else showToast(msg);
+    };
+    var box = openModal(
+      '<h3>Importar '+parsed.questions.length+' pergunta(s)</h3>' +
+      '<p class="modal-msg">Deseja substituir as perguntas atuais ou adicionar às já existentes?</p>' +
+      '<div class="btn-row">' +
+        '<button class="btn btn-primary" id="imp-add">Adicionar às atuais</button>' +
+        '<button class="btn btn-danger" id="imp-replace">Substituir tudo</button>' +
+      '</div>'
+    );
+    box.querySelector('#imp-add').onclick = function(){ closeModal(); doImport(false); };
+    box.querySelector('#imp-replace').onclick = function(){ closeModal(); doImport(true); };
+  };
+  reader.readAsText(file, 'UTF-8');
+  e.target.value = '';
+};
+
+App.startRegister = function(quizId){
+  view = { name: 'register', quizId: quizId };
+  render();
+};
+App.beginPlay = function(){
+  var input = document.getElementById('player-name');
+  var name = (input.value||'').trim();
+  if (!name){ showToast('Digite seu nome para começar.'); input.focus(); return; }
+  startPreload(view.quizId, name.slice(0,40));
+};
+App.retryPreload = function(){
+  var p = preload;
+  if (!p) return;
+  var failed = Object.keys(p.failures);
+  failed.forEach(function(u){ delete failedUrls[u]; delete imgCache.ok[u]; });
+  p.failures = {};
+  view = { name: 'preload' };
+  render();
+  runPreload(failed);
+};
+App.playAnyway = function(){
+  var p = preload;
+  if (!p) return;
+  preload = null;
+  startPlaySession(p.quizId, p.playerName);
+};
+App.editFromPreload = function(){
+  var p = preload;
+  if (!p) return;
+  preload = null;
+  editQuiz(p.quizId);
+};
+App.imgFail = function(img){
+  var src = img.getAttribute('src');
+  if (src) failedUrls[src] = true;
+  var box = document.createElement('div');
+  box.className = 'img-fail';
+  box.textContent = '🖼️ Imagem indisponível';
+  img.replaceWith(box);
+};
+App.setType = function(id, val){
+  var q = findQ(id);
+  q.type = QTYPES[val] ? val : 'texto';
+  renderEditor();
+};
+App.setImage = function(id, val){ findQ(id).image = val; };
+App.setOptImage = function(id, k, val){ normQ(findQ(id)).optionImages[k] = val; };
+App.checkImg = function(id, kind, url){
+  var el = document.getElementById('chk-'+id+'-'+kind);
+  if (!el) return;
+  url = (url || '').trim();
+  el.dataset.url = url;
+  if (!url){ el.innerHTML = ''; return; }
+  if (!isValidImgUrl(url)){ el.innerHTML = '<span class="chk bad">⚠️ link inválido</span>'; return; }
+  if (location.protocol === 'https:' && /^http:\/\//i.test(url)){ el.innerHTML = '<span class="chk bad">⚠️ use https://</span>'; return; }
+  el.innerHTML = '<span class="chk">⏳ testando…</span>';
+  loadImage(url).then(function(res){
+    var cur = document.getElementById('chk-'+id+'-'+kind);
+    if (!cur || cur.dataset.url !== url) return;
+    cur.innerHTML = res.ok
+      ? '<img class="thumb" alt="" referrerpolicy="no-referrer" src="'+esc(url)+'"><span class="chk ok">✅ ok</span>'
+      : '<span class="chk bad">❌ não carregou</span>';
+  });
+};
+App.showDetails = async function(quizId, resultId){
+  var res = visibleResults(quizId).filter(function(r){ return r.id === resultId; })[0];
+  if (!res) return;
+  var det = res.details;
+  if (!det){
+    showToast('Carregando detalhes…');
+    det = await Data.loadDetails(res);
+  }
+  if (!det || !det.length){ showToast('Detalhes indisponíveis para esta participação.'); return; }
+  var box = openModal(
+    '<h3>'+esc(res.playerName)+' — '+res.score+' pts</h3>' +
+    '<p>'+fmtDate(res.timestamp)+' · '+res.correctCount+'/'+res.totalQuestions+' acertos · tempo médio '+fmtSec(res.avgTimeSec)+'</p>' +
+    breakdownHtml(det) +
+    reviewHtml(det) +
+    '<div class="btn-row" style="margin-top:18px;"><button class="btn btn-primary" id="dt-close">Fechar</button></div>',
+    { wide: true }
+  );
+  box.querySelector('#dt-close').onclick = closeModal;
+};
+App.answerQuestion = answerQuestion;
+App.showRanking = showRanking;
+App.clearHistory = function(quizId){
+  confirmModal('Limpar histórico', 'Isso apaga todas as participações e o ranking deste quiz. Deseja continuar?', 'Limpar', function(){
+    Data.clearResults(quizId).then(function(res){
+      if (!res.ok){ showToast('Não foi possível limpar: ' + res.msg); return; }
+      if (view.name === 'ranking') render(true);
+      showToast('Histórico limpo.');
+    });
+  }, true);
+};
+
+App.toggleSound = function(){
+  state.settings.sound = !state.settings.sound;
+  persist();
+  refreshTopbarIcons();
+  if (state.settings.sound) SFX.click();
+};
+App.toggleTheme = function(){
+  var order = ['system','light','dark'];
+  var i = order.indexOf(state.settings.theme);
+  state.settings.theme = order[(i+1)%order.length];
+  applyTheme();
+  persist();
+  refreshTopbarIcons();
+};
+function applyTheme(){
+  if (state.settings.theme === 'system') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', state.settings.theme);
+}
+App.toggleFullscreen = function(){
+  try {
+    if (!document.fullscreenElement){ document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen && document.exitFullscreen(); }
+  } catch(e){ showToast('Tela cheia não disponível neste dispositivo.'); }
+};
+
+function openSettingsLocal(){
+  var totalQuizzes = Object.keys(state.quizzes).length;
+  var totalResults = Object.values(state.results).reduce(function(s,arr){ return s+arr.length; }, 0);
+  var box = openModal(
+    '<h3>Backup e dados</h3>' +
+    '<p class="modal-msg">'+totalQuizzes+' quiz(zes) e '+totalResults+' participação(ões) salvas neste dispositivo.<br>Modo local: nada é enviado para a internet. Para ranking compartilhado entre aparelhos, configure o Supabase (veja o README).</p>' +
+    '<div class="btn-row">' +
+      '<button class="btn btn-soft btn-sm" id="bk-export">⬇️ Exportar backup completo (.json)</button>' +
+      '<button class="btn btn-ghost btn-sm" id="bk-import">📥 Restaurar backup</button>' +
+    '</div>' +
+    '<input type="file" id="bk-file" accept=".json,application/json" style="display:none">' +
+    '<div class="divider"></div>' +
+    '<button class="btn btn-danger btn-sm btn-block" id="bk-reset">🗑️ Apagar todos os dados deste dispositivo</button>'
+  );
+  box.querySelector('#bk-export').onclick = function(){
+    offerDownload('backup-quizfeira.json', JSON.stringify(state, null, 2));
+  };
+  var fileInput = box.querySelector('#bk-file');
+  box.querySelector('#bk-import').onclick = function(){ fileInput.click(); };
+  fileInput.onchange = function(e){
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try {
+        var parsed = JSON.parse(reader.result);
+        if (!parsed.quizzes) throw new Error('formato inválido');
+        state = parsed;
+        if (!state.settings) state.settings = {sound:true, theme:'system'};
+        if (!state.order) state.order = Object.keys(state.quizzes);
+        if (!state.results) state.results = {};
+        if (!state.stats) state.stats = {};
+        persist();
+        applyTheme();
+        closeModal();
+        App.goDashboard();
+        showToast('Backup restaurado.');
+      } catch(err){
+        infoModal('Arquivo inválido', '<p>Não foi possível ler esse arquivo como um backup do QuizFeira.</p>');
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+  };
+  box.querySelector('#bk-reset').onclick = function(){
+    confirmModal('Apagar tudo', 'Isso remove permanentemente todos os quizzes, perguntas e históricos salvos neste dispositivo. Deseja continuar?', 'Apagar tudo', function(){
+      closeModal();
+      state = defaultState();
+      seedDemoQuiz();
+      persist();
+      applyTheme();
+      App.goDashboard();
+      showToast('Dados apagados.');
+    }, true);
+  };
+}
+
+/* migra um backup .json do modo local (ou exportado daqui) para a nuvem */
+async function importBackupToCloud(parsed){
+  var idMap = {}, qs = [], rs = [];
+  Object.keys(parsed.quizzes || {}).forEach(function(oldId){
+    var q = parsed.quizzes[oldId];
+    var nid = newId();
+    idMap[oldId] = nid;
+    qs.push({ id: nid, title: String(q.title || 'Sem título').slice(0,120), theme: String(q.theme || '').slice(0,160),
+              description: String(q.description || '').slice(0,600), questions: (q.questions || []).map(normQ) });
+  });
+  Object.keys(parsed.results || {}).forEach(function(oldId){
+    if (!idMap[oldId]) return;
+    (parsed.results[oldId] || []).forEach(function(r){
+      rs.push({
+        id: newId(), quiz_id: idMap[oldId], player_name: String(r.playerName || 'Aluno').slice(0,40),
+        score: r.score|0, correct_count: r.correctCount|0, wrong_count: r.wrongCount|0,
+        total_questions: Math.max(1, r.totalQuestions|0), avg_time_sec: Math.round((r.avgTimeSec||0)*100)/100,
+        details: r.details || null, created_at: new Date(r.timestamp || Date.now()).toISOString()
+      });
+    });
+  });
+  if (!qs.length) throw new Error('O arquivo não tem quizzes.');
+  var a = await sb.from('quizzes').insert(qs);
+  if (a.error) throw new Error(a.error.message || 'erro ao enviar quizzes');
+  for (var i = 0; i < rs.length; i += 100){
+    var b = await sb.from('results').insert(rs.slice(i, i + 100));
+    if (b.error) throw new Error(b.error.message || 'erro ao enviar resultados');
+  }
+  return { quizzes: qs.length, results: rs.length };
+}
+
+function openSettingsCloud(){
+  var pending = outboxGet().length;
+  var admin = isAdmin
+    ? '<div class="divider"></div>' +
+      '<p class="modal-msg" style="margin-bottom:10px;"><strong>Professor</strong><br>Faça backup dos quizzes ou envie para a nuvem os dados que você tinha no modo local (arquivo .json de backup).</p>' +
+      '<div class="btn-row">' +
+        '<button class="btn btn-soft btn-sm" id="cl-export">⬇️ Exportar quizzes (.json)</button>' +
+        '<button class="btn btn-ghost btn-sm" id="cl-import">📥 Enviar backup antigo para a nuvem</button>' +
+      '</div>' +
+      '<input type="file" id="cl-file" accept=".json,application/json" style="display:none">'
+    : '';
+  var box = openModal(
+    '<h3>Conexão e dados</h3>' +
+    '<p class="modal-msg">' + (netOnline ? '🟢 Conectado à nuvem.' : '🟠 Sem conexão com a nuvem no momento.') +
+      (pending ? '<br>' + pending + ' resultado(s) aguardando envio — vão sozinhos quando a internet voltar.' : '') + '</p>' +
+    '<div class="btn-row"><button class="btn btn-soft btn-sm" id="cl-sync">🔄 Sincronizar agora</button></div>' +
+    admin
+  );
+  box.querySelector('#cl-sync').onclick = async function(){
+    await flushOutbox();
+    var ok = await Data.refreshQuizzes();
+    closeModal();
+    if (view.name === 'dashboard') render(true); else refreshTopbarIcons();
+    showToast(ok ? 'Sincronizado.' : 'Sem conexão com a nuvem.');
+  };
+  if (isAdmin){
+    box.querySelector('#cl-export').onclick = function(){
+      offerDownload('quizzes-quizfeira.json', JSON.stringify({ quizzes: state.quizzes, order: state.order, results: {} }, null, 2));
+    };
+    var fi = box.querySelector('#cl-file');
+    box.querySelector('#cl-import').onclick = function(){ fi.click(); };
+    fi.onchange = function(e){
+      var file = e.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function(){
+        var parsed;
+        try { parsed = JSON.parse(reader.result); if (!parsed.quizzes) throw new Error('x'); }
+        catch(err){ infoModal('Arquivo inválido', '<p>Não foi possível ler esse arquivo como um backup do QuizFeira.</p>'); return; }
+        showToast('Enviando para a nuvem…');
+        importBackupToCloud(parsed).then(function(r){
+          closeModal();
+          Data.refreshQuizzes().then(function(){ if (view.name === 'dashboard') render(true); });
+          infoModal('Backup enviado', '<p>'+r.quizzes+' quiz(zes) e '+r.results+' participação(ões) enviados para a nuvem.</p>');
+        }).catch(function(err){
+          infoModal('Não foi possível enviar', '<p>'+esc(err.message || String(err))+'</p>');
+        });
+      };
+      reader.readAsText(file, 'UTF-8');
+    };
+  }
+}
+
+App.openSettings = function(){ if (cloud) openSettingsCloud(); else openSettingsLocal(); };
+
+App.openAuth = function(){
+  if (!cloud) return;
+  if (accountEmail){
+    var b = openModal(
+      '<h3>Conta</h3>' +
+      '<p class="modal-msg">'+esc(accountEmail)+'<br>'+(isAdmin ? 'Permissão de professor ativa.' : 'Esta conta ainda não tem permissão de professor. Veja o passo 4 do README.')+'</p>' +
+      '<div class="btn-row"><button class="btn btn-danger" id="au-out">Sair</button><button class="btn btn-ghost" id="au-close">Fechar</button></div>'
+    );
+    b.querySelector('#au-close').onclick = closeModal;
+    b.querySelector('#au-out').onclick = async function(){
+      try { await sb.auth.signOut(); } catch(e){}
+      accountEmail = ''; isAdmin = false;
+      try { localStorage.removeItem(ADMIN_HINT_KEY); } catch(e){}
+      closeModal();
+      if (view.name === 'editor') view = { name: 'dashboard' };
+      render();
+      showToast('Você saiu.');
+    };
+    return;
+  }
+  var box = openModal(
+    '<h3>Área do professor</h3>' +
+    '<p class="modal-msg">Entre para criar e editar quizzes.</p>' +
+    '<label>E-mail</label><input class="field" id="au-email" type="email" autocomplete="username">' +
+    '<label style="margin-top:12px;">Senha</label><input class="field" id="au-pass" type="password" autocomplete="current-password">' +
+    '<div id="au-err" class="error-list" style="margin-top:10px;"></div>' +
+    '<div class="btn-row" style="margin-top:14px;"><button class="btn btn-primary" id="au-go">Entrar</button><button class="btn btn-ghost" id="au-cancel">Cancelar</button></div>'
+  );
+  var go = box.querySelector('#au-go');
+  var errEl = box.querySelector('#au-err');
+  var attempt = async function(){
+    var email = box.querySelector('#au-email').value.trim();
+    var pass = box.querySelector('#au-pass').value;
+    if (!email || !pass){ errEl.textContent = 'Preencha e-mail e senha.'; return; }
+    go.disabled = true; errEl.textContent = '';
+    var r;
+    try { r = await sb.auth.signInWithPassword({ email: email, password: pass }); }
+    catch(e){ r = { error: { message: 'rede' } }; }
+    go.disabled = false;
+    if (r.error){
+      errEl.textContent = (r.error.status === 400 || /invalid/i.test(r.error.message || '')) ? 'E-mail ou senha incorretos.' : 'Não foi possível entrar (' + (r.error.message || 'erro') + ').';
+      return;
+    }
+    await checkAdmin();
+    closeModal();
+    refreshAuthBtn();
+    showToast(isAdmin ? 'Bem-vindo, professor!' : 'Login feito, mas esta conta não tem permissão de professor (veja o README).');
+    render(true);
+  };
+  go.onclick = attempt;
+  box.querySelector('#au-cancel').onclick = closeModal;
+  box.querySelector('#au-pass').addEventListener('keydown', function(e){ if (e.key === 'Enter') attempt(); });
+  box.querySelector('#au-email').focus();
+};
+
+/* links diretos: #jogar=<id do quiz>  e  #telao=<id do quiz> */
+function handleHash(){
+  var m = /^#(jogar|telao)=([0-9a-zA-Z-]{6,})$/.exec(location.hash || '');
+  if (!m) return;
+  var id = m[2];
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  if (!state.quizzes[id]){ showToast('Quiz do link não encontrado.'); return; }
+  if (m[1] === 'jogar') App.startRegister(id); else showRanking(id, 'ranking', true);
+}
+
+['newQuiz','editQuiz','openImportNew','saveQuiz','duplicateQuiz','deleteQuiz','exportQuiz','clearHistory','exportRanking'].forEach(function(k){
+  App[k] = guard(App[k]);
+});
+
+window.App = App;
+
+/* ================= boot ================= */
+initState();
+applyTheme();
+render();
+if (CFG.SUPABASE_URL && !cloud){
+  setTimeout(function(){ showToast('Não foi possível carregar a biblioteca do Supabase — usando modo local.'); }, 700);
+}
+
+if (!cloud){
+  handleHash();
+} else {
+  window.addEventListener('online', function(){ flushOutbox(); liveRefresh(); });
+  window.addEventListener('offline', function(){ netOnline = false; refreshNetChip(); });
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden){ flushOutbox(); liveRefresh(); }
+  });
+  setInterval(function(){
+    if (document.hidden) return;
+    if (outboxGet().length) flushOutbox();
+    if (view.name === 'dashboard' || view.name === 'ranking') liveRefresh();
+  }, 20000);
+
+  (async function(){
+    try { await checkAdmin(); } catch(e){}
+    refreshAuthBtn();
+    var ok = await Data.refreshQuizzes();
+    loadingQuizzes = false;
+    loadFailed = !ok && !state.order.length;
+    if (view.name === 'dashboard') render(true); else refreshTopbarIcons();
+    startRealtime();
+    flushOutbox();
+    handleHash();
+  })();
+
+  try {
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    }
+  } catch(e){}
+}
+
+})();
+</script>
+</body>
+</html>
