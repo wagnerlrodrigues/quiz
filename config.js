@@ -13,6 +13,6 @@
 // NUNCA coloque aqui a chave "service_role" / "secret".
 // =====================================================================
 window.QUIZFEIRA_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://eogqoewmrwrfkuyqhgre.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_RPTfAyEV7SlReCNzBRZoWQ_aFj1m7-e'
 };
